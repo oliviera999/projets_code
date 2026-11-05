@@ -4,3 +4,12 @@
 [submodule "moodle/index_olution"]
 	path = moodle/index_olution
 	url = https://github.com/oliviera999/index_olution.git
+[submodule "moodle/mood_prod"]
+	path = moodle/mood_prod
+	url = https://github.com/oliviera999/mood_prod.git
+[submodule "moodle/question_diagnostic"]
+	path = moodle/question_diagnostic
+	url = https://github.com/oliviera999/question_diagnostic.git
+[submodule "moodle/pronoteio-sidecar"]
+	path = moodle/pronoteio-sidecar
+	url = https://github.com/oliviera999/pronoteio-sidecar.git

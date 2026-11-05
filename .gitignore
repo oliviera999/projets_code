@@ -1,1 +1,9 @@
-moodle/moodle_prod
+# Moodle : copie de la prod, quarantaine, dumps et archives (jamais versionnés)
+moodle/_reference/
+moodle/_a_virer/
+moodle/moodle_prod/
+*.sql
+*.sql.zip
+*.sql.gz
+moodle/**/*.zip
+moodle/*.zip
