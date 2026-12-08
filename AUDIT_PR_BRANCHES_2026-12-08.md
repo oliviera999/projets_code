@@ -115,3 +115,20 @@ Intégrées : nourrissage (13.92, 14.02, 15.0), file SD (13.83), garde-fou HTTPS
 - **ffp3** (public, inactif depuis le 2026-03-20) : semble remplacé par n3_serveur. → Archiver. ⚠️ **Un fichier `.env` (1,4 Ko, modifié en février 2026 avec un message « configuration authentification ») est versionné dans ce dépôt public.** Je n'ai pas lu son contenu. Si les identifiants qu'il contient sont encore en service, il faut les changer, puis retirer le fichier de l'historique ou rendre le dépôt privé. `error_log` et `cronlog.txt` sont aussi versionnés.
 - **test**, **desktop-tutorial** : vides (README seul). → À supprimer.
 - **audit_bdd** : un seul commit d'initialisation (30/10). À garder si le projet est prévu.
+
+## 7. Suites données le 2026-12-08 (après-midi)
+
+- **Suppression des branches et archivage** : impossibles depuis la session Claude (le proxy GitHub
+  refuse la suppression de références et la modification des réglages d'un dépôt). Le script
+  `supprimer_branches_2026-12-08.sh` est à lancer sur ta machine avec `gh` : simulation par défaut,
+  `--go` pour appliquer. Il ne supprime une branche que si son dernier commit est encore celui vu
+  pendant l'audit, puis archive ffp5cs, ffp3, test et desktop-tutorial.
+- **PR Dependabot de ForetMap** : toutes trois jugées utiles et mises à jour. La fusion n'a pas
+  pu être faite depuis la session.
+  - **#784** : fusion de `main`, et surcharge `overrides.exceljs.unzipper` ^0.12.5 contre l'avis
+    élevé GHSA-2756-j7rr-9464, qui rendait l'étape `npm audit` rouge **sur `main` lui-même** depuis
+    le 08/12. Lecture Excel vérifiée.
+  - **#786** (jest-dom 8) : rebâtie sur la #784. Aucune adaptation nécessaire.
+  - **#785** (jsdom 31) : rebâtie sur la #784. Cinq tests UI comparaient la chaîne exacte d'un
+    style que jsdom 31 resérialise ; ils comparent désormais la valeur.
+  - Ordre de fusion : **#784 d'abord**, puis #786 et #785.

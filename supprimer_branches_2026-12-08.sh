@@ -1,744 +1,776 @@
 #!/usr/bin/env bash
-# Suppression des branches jugées supprimables par l'audit du 2026-12-08.
-# Relire avant d'exécuter. Usage : bash supprimer_branches.sh [depot]   (sans argument : tous les dépôts)
+# Nettoyage issu de l'audit du 2026-12-08 (AUDIT_PR_BRANCHES_2026-12-08.md).
+# À lancer sur ta machine, avec `gh` connecté à ton compte (gh auth status).
+#   bash supprimer_branches_2026-12-08.sh            -> simulation : n'efface rien, affiche ce qui serait fait
+#   bash supprimer_branches_2026-12-08.sh --go       -> supprime les branches, puis archive les dépôts
+#   bash supprimer_branches_2026-12-08.sh --go DEPOT -> un seul dépôt (ex. ForetMap)
+# Une branche n'est supprimée que si son dernier commit est encore celui vu pendant l'audit :
+# une branche qui a reçu des commits depuis est laissée en place et signalée.
 set -u
-only="${1:-}"
-del(){ [ -n "$only" ] && [ "$only" != "$1" ] && return; gh api -X DELETE "repos/oliviera999/$1/git/refs/heads/$2" >/dev/null && echo "supprimée $1:$2" || echo "ÉCHEC $1:$2"; }
+GO=0; [ "${1:-}" = "--go" ] && { GO=1; shift; }
+ONLY="${1:-}"
+OWNER=oliviera999
+ok=0; skip=0; fail=0
+del() { # depot branche sha_attendu
+  [ -n "$ONLY" ] && [ "$ONLY" != "$1" ] && return
+  cur=$(gh api "repos/$OWNER/$1/git/ref/heads/$2" --jq .object.sha 2>/dev/null) || { echo "absente  $1:$2"; return; }
+  case "$cur" in "$3"*) ;; *) echo "MODIFIÉE depuis l'audit, gardée  $1:$2 ($cur)"; skip=$((skip+1)); return;; esac
+  if [ $GO = 1 ]; then
+    if gh api -X DELETE "repos/$OWNER/$1/git/refs/heads/$2" >/dev/null 2>&1; then echo "supprimée $1:$2"; ok=$((ok+1)); else echo "ÉCHEC    $1:$2"; fail=$((fail+1)); fi
+  else echo "à supprimer $1:$2"; ok=$((ok+1)); fi
+}
+archive() { # depot
+  [ -n "$ONLY" ] && [ "$ONLY" != "$1" ] && return
+  if [ $GO = 1 ]; then gh api -X PATCH "repos/$OWNER/$1" -F archived=true --jq '"archivé   \(.full_name)"' || echo "ÉCHEC archivage $1"
+  else echo "à archiver $1"; fi
+}
 
 # --- ForetMap (269 branches)
-del ForetMap 'ccr-053a690e-9r03tw'
-del ForetMap 'ccr-1655b650-jomqrt'
-del ForetMap 'ccr-1cccffe6-b5q102'
-del ForetMap 'ccr-1d7e09eb-k0al1h'
-del ForetMap 'ccr-2763ba0a-vtlzj0'
-del ForetMap 'ccr-2d24875f-xhg14z'
-del ForetMap 'ccr-38437fa3-reobrh'
-del ForetMap 'ccr-3ab5180c-rt99qu'
-del ForetMap 'ccr-456ac4c5-j18hh5'
-del ForetMap 'ccr-50daa600-0qjjnp'
-del ForetMap 'ccr-6378f986-kdl65v'
-del ForetMap 'ccr-6e2d01cf-mjjzyk'
-del ForetMap 'ccr-76cf7f79-2koey6'
-del ForetMap 'ccr-7a194684-0yju4z'
-del ForetMap 'ccr-7a74f4e1-gtccwj'
-del ForetMap 'ccr-841ce7bf-muo8nu'
-del ForetMap 'ccr-9c6dc3d1-i6tbr9'
-del ForetMap 'ccr-a0690543-x9jku6'
-del ForetMap 'ccr-a21d8dda-r242gy'
-del ForetMap 'ccr-aa97f4a0-qecjpw'
-del ForetMap 'ccr-b760f2f6-gexutu'
-del ForetMap 'ccr-bbf3e994-6u7cqg'
-del ForetMap 'ccr-cde4828d-ovcj27'
-del ForetMap 'ccr-e9cce2cf-2jbm8a'
-del ForetMap 'ccr-eb06b99e-fba7yh'
-del ForetMap 'ccr-ec6826ef-qe0rld'
-del ForetMap 'ccr-f4200331-40ynqg'
-del ForetMap 'ccr-f42c4492-21b6yw'
-del ForetMap 'ccr-f9c20da8-g23jak'
-del ForetMap 'ccr-fb9b2a47-lbdqrm'
-del ForetMap 'ccr-fbe6b30f-bh48y5'
-del ForetMap 'ccr-ffcfac9b-yas9l9'
-del ForetMap 'chore/cpt-coordination'
-del ForetMap 'chore/deploy-check-exposition'
-del ForetMap 'chore/pr-workflow-rule'
-del ForetMap 'chore/verif-pipeline-prive'
-del ForetMap 'claude/admiring-pasteur-xhl0ic'
-del ForetMap 'claude/adoring-dirac-gffjze'
-del ForetMap 'claude/affectionate-hawking-ra83tc'
-del ForetMap 'claude/audit-fm-lot1-socle'
-del ForetMap 'claude/audit-fm-lot10-pedago'
-del ForetMap 'claude/audit-fm-lot11-front-session'
-del ForetMap 'claude/audit-fm-lot2-mcp'
-del ForetMap 'claude/audit-fm-lot3-auth'
-del ForetMap 'claude/audit-fm-lot4-rbac-groupes'
-del ForetMap 'claude/audit-fm-lot5-taches'
-del ForetMap 'claude/audit-fm-lot6-social'
-del ForetMap 'claude/audit-fm-lot7-terrain'
-del ForetMap 'claude/audit-fm-lot8-medias'
-del ForetMap 'claude/audit-fm-lot9-quiz'
-del ForetMap 'claude/beautiful-noether-x1d67i'
-del ForetMap 'claude/beautiful-ride-1tc61a'
-del ForetMap 'claude/blissful-carson-jr3gl7'
-del ForetMap 'claude/claude-md-liens'
-del ForetMap 'claude/confident-ptolemy-9efybx'
-del ForetMap 'claude/couleurs-centre-hors-ligne'
-del ForetMap 'claude/dazzling-hawking-pqfrio'
-del ForetMap 'claude/eager-carson-fdhwlw'
-del ForetMap 'claude/ecstatic-dirac-omdpag'
-del ForetMap 'claude/ecstatic-pascal-f6f0ik'
-del ForetMap 'claude/enov-configurable-module-u6hekz'
-del ForetMap 'claude/enov-highlight-motion'
-del ForetMap 'claude/focused-brown-o91sw0'
-del ForetMap 'claude/gl-audit-1130-lot-01'
-del ForetMap 'claude/gl-audit-1130-lot-02'
-del ForetMap 'claude/gl-audit-1130-lot-03'
-del ForetMap 'claude/gl-audit-1130-lot-04'
-del ForetMap 'claude/gl-audit-1130-lot-05'
-del ForetMap 'claude/gl-audit-1130-lot-06'
-del ForetMap 'claude/gl-audit-1130-lot-07'
-del ForetMap 'claude/gl-audit-1130-lot-08'
-del ForetMap 'claude/gl-audit-1130-lot-09'
-del ForetMap 'claude/gl-audit-1130-lot-10'
-del ForetMap 'claude/gl-audit-1130-lot-11'
-del ForetMap 'claude/gl-audit-1130-lot-12'
-del ForetMap 'claude/gl-audit-1130-lot-13'
-del ForetMap 'claude/gl-audit-1130-lot-14'
-del ForetMap 'claude/gl-audit-1130-lot-15'
-del ForetMap 'claude/gl-audit-1130-lot-16'
-del ForetMap 'claude/gl-audit-1130-revue'
-del ForetMap 'claude/gl-audit-1201'
-del ForetMap 'claude/gl-audit-1201-lot-a'
-del ForetMap 'claude/gl-audit-1201-lot-b'
-del ForetMap 'claude/gl-audit-1201-lot-c'
-del ForetMap 'claude/gl-audit-1201-lot-d'
-del ForetMap 'claude/gl-audit-1201-lot-e'
-del ForetMap 'claude/gl-audit-1201-lot-f'
-del ForetMap 'claude/gl-audit-1201-lot-g'
-del ForetMap 'claude/gl-audit-1201-lot-h'
-del ForetMap 'claude/gl-audit-1201-lot-i'
-del ForetMap 'claude/gl-audit-1201-lot-j'
-del ForetMap 'claude/gl-audit-1201-lot-k'
-del ForetMap 'claude/gl-audit-1201-lot-l'
-del ForetMap 'claude/gl-audit-1201-lot-m'
-del ForetMap 'claude/gl-audit-1201-lot-n'
-del ForetMap 'claude/gl-audit-1201-lot-o'
-del ForetMap 'claude/gl-audit-1201-revue'
-del ForetMap 'claude/gl-audit-1201b'
-del ForetMap 'claude/gl-audit-1202-lot-a'
-del ForetMap 'claude/gl-audit-1202-lot-b'
-del ForetMap 'claude/gl-audit-1202-lot-c'
-del ForetMap 'claude/gl-audit-1202-lot-d'
-del ForetMap 'claude/gl-audit-1202-lot-e'
-del ForetMap 'claude/gl-audit-1202-lot-f'
-del ForetMap 'claude/gl-audit-1202-lot-g'
-del ForetMap 'claude/gl-audit-1202-lot-h'
-del ForetMap 'claude/gl-audit-1202-lot-i'
-del ForetMap 'claude/gl-audit-1202-lot-j'
-del ForetMap 'claude/gl-audit-1202-lot-k'
-del ForetMap 'claude/gl-audit-1202-revue'
-del ForetMap 'claude/gl-audit-1203'
-del ForetMap 'claude/gl-audit-1203-lot-a'
-del ForetMap 'claude/gl-audit-1203-lot-b'
-del ForetMap 'claude/gl-audit-1203-lot-c'
-del ForetMap 'claude/gl-audit-1203-lot-d'
-del ForetMap 'claude/gl-audit-1203-lot-e'
-del ForetMap 'claude/gl-audit-1203-lot-f'
-del ForetMap 'claude/gl-audit-1203-lot-h'
-del ForetMap 'claude/gl-audit-1203-lot-i'
-del ForetMap 'claude/gl-audit-1203-lot-j'
-del ForetMap 'claude/gl-audit-1203-revue'
-del ForetMap 'claude/gl-audit-lot1-ecrans-relus'
-del ForetMap 'claude/gl-audit-lot2-droits-serveur'
-del ForetMap 'claude/gl-audit-lot3-editeurs'
-del ForetMap 'claude/gl-audit-lot4-contenu-servi'
-del ForetMap 'claude/gl-audit-lot5-pots-de-sorts'
-del ForetMap 'claude/gl-audit-lot6-comptes-classes'
-del ForetMap 'claude/gl-audit-lot7-carnet-recompenses'
-del ForetMap 'claude/gl-audit-lot8-imports'
-del ForetMap 'claude/gl-decisions-contenu-1'
-del ForetMap 'claude/gl-decisions-contenu-2'
-del ForetMap 'claude/gl-decisions-contenu-3'
-del ForetMap 'claude/gl-decisions-contenu-4'
-del ForetMap 'claude/gl-decisions-contenu-5'
-del ForetMap 'claude/gl-decisions-contenu-6'
-del ForetMap 'claude/gl-decisions-ecrans-1'
-del ForetMap 'claude/gl-decisions-ecrans-10'
-del ForetMap 'claude/gl-decisions-ecrans-11'
-del ForetMap 'claude/gl-decisions-ecrans-2'
-del ForetMap 'claude/gl-decisions-ecrans-3'
-del ForetMap 'claude/gl-decisions-ecrans-4'
-del ForetMap 'claude/gl-decisions-ecrans-5'
-del ForetMap 'claude/gl-decisions-ecrans-6'
-del ForetMap 'claude/gl-decisions-ecrans-7'
-del ForetMap 'claude/gl-decisions-ecrans-8'
-del ForetMap 'claude/gl-decisions-ecrans-9'
-del ForetMap 'claude/gl-decisions-fin-1'
-del ForetMap 'claude/gl-decisions-fin-2'
-del ForetMap 'claude/gl-decisions-kit'
-del ForetMap 'claude/gl-decisions-kit-2'
-del ForetMap 'claude/gl-decisions-kit-3'
-del ForetMap 'claude/gl-decisions-moteur-1'
-del ForetMap 'claude/gl-decisions-moteur-2'
-del ForetMap 'claude/gl-decisions-moteur-3'
-del ForetMap 'claude/gl-decisions-moteur-4'
-del ForetMap 'claude/gl-decisions-moteur-5'
-del ForetMap 'claude/gl-ecrans-de-seance'
-del ForetMap 'claude/gl-ecrans-de-seance-lot2'
-del ForetMap 'claude/gl-ecrans-de-seance-lot3'
-del ForetMap 'claude/gl-ecrans-de-seance-lot4'
-del ForetMap 'claude/gl-ecrans-de-seance-lot5'
-del ForetMap 'claude/gl-ensemble-unifie-donnees'
-del ForetMap 'claude/gl-mascottes-affichage'
-del ForetMap 'claude/gl-prompt-unifie-donnees'
-del ForetMap 'claude/gl-sim-contenu-prod'
-del ForetMap 'claude/gl-tenir-lot2-tablette'
-del ForetMap 'claude/gl-tenir-lot3-trame'
-del ForetMap 'claude/jolly-planck-a0by4s'
-del ForetMap 'claude/lot5-seances-taches'
-del ForetMap 'claude/modest-hypatia-ylzy9e'
-del ForetMap 'claude/optimistic-mendel-bdzhcz'
-del ForetMap 'claude/surete-avatars-serveur'
-del ForetMap 'claude/surete-codes-acces'
-del ForetMap 'claude/surete-conservation'
-del ForetMap 'claude/surete-double-authentification'
-del ForetMap 'claude/surete-gardes-de-rang'
-del ForetMap 'claude/tender-mccarthy-d0bmeu'
-del ForetMap 'claude/textes-neutres'
-del ForetMap 'claude/ui-ux-ci-au-vert'
-del ForetMap 'claude/ui-ux-css-admin-a-la-demande'
-del ForetMap 'claude/ui-ux-css-connexion'
-del ForetMap 'claude/ui-ux-poids-connexion'
-del ForetMap 'claude/ui-ux-repere-touchable'
-del ForetMap 'claude/ui-ux-stabilise-tests'
-del ForetMap 'claude/ui-ux-vignettes-mascotte'
-del ForetMap 'claude/ui-ux-visite-lot1-3'
-del ForetMap 'claude/ui-ux-visite-lot2'
-del ForetMap 'claude/ui-ux-visite-lot4'
-del ForetMap 'claude/ui-ux-visite-lot5'
-del ForetMap 'claude/ui-ux-visite-lot6'
-del ForetMap 'claude/ui-ux-visite-r0'
-del ForetMap 'cursor/critical-bug-investigation-1aa5'
-del ForetMap 'cursor/critical-bug-investigation-263b'
-del ForetMap 'cursor/critical-bug-investigation-3a0f'
-del ForetMap 'cursor/critical-bug-investigation-46e0'
-del ForetMap 'cursor/critical-bug-investigation-601c'
-del ForetMap 'cursor/critical-bug-investigation-865c'
-del ForetMap 'cursor/critical-bug-investigation-a171'
-del ForetMap 'cursor/critical-bug-investigation-d387'
-del ForetMap 'cursor/critical-bug-resolution-45ab'
-del ForetMap 'cursor/critical-bug-resolution-7e90'
-del ForetMap 'cursor/critical-bug-resolution-8ea7'
-del ForetMap 'cursor/critical-bug-resolution-c442'
-del ForetMap 'cursor/engineering-documentation-updates-384e'
-del ForetMap 'cursor/engineering-documentation-updates-7d2f'
-del ForetMap 'cursor/engineering-documentation-updates-d70a'
-del ForetMap 'cursor/engineering-documentation-updates-e78b'
-del ForetMap 'cursor/fix-task-dnd-reorder-281b'
-del ForetMap 'cursor/perf-lot1-double-boot-e486'
-del ForetMap 'cursor/perf-lot2-plants-summary-e486'
-del ForetMap 'cursor/perf-lot3-tasks-windows-e486'
-del ForetMap 'cursor/perf-lot4-sw-cache-e486'
-del ForetMap 'cursor/perf-map-change-fetch-e486'
-del ForetMap 'cursor/technical-documentation-improvements-8071'
-del ForetMap 'cursor/technical-documentation-upkeep-96a6'
-del ForetMap 'docs/mcp-activate-guide'
-del ForetMap 'docs/plan-product-routing-runbook'
-del ForetMap 'docs/prompts-fin-novembre-2026'
-del ForetMap 'docs/weekly-technical-refresh'
-del ForetMap 'enov/relecture-dossier-2026-11-10'
-del ForetMap 'feat/college-c1'
-del ForetMap 'feat/college-c2'
-del ForetMap 'feat/college-c3'
-del ForetMap 'feat/college-c4'
-del ForetMap 'feat/college-c5'
-del ForetMap 'feat/college-c6'
-del ForetMap 'feat/college-d1'
-del ForetMap 'feat/college-d2'
-del ForetMap 'feat/college-d3'
-del ForetMap 'feat/college-d4'
-del ForetMap 'feat/college-d5'
-del ForetMap 'feat/college-d6'
-del ForetMap 'feat/cpt-f1'
-del ForetMap 'feat/cpt-f2'
-del ForetMap 'feat/cpt-f3'
-del ForetMap 'feat/cpt-f4'
-del ForetMap 'feat/cpt-f5'
-del ForetMap 'feat/cpt-f6'
-del ForetMap 'feat/enov-deux-niveaux'
-del ForetMap 'feat/enov-plans-annotes-impression'
-del ForetMap 'feat/id-keys-outcomes'
-del ForetMap 'feat/mcp-connecteur-claude'
-del ForetMap 'feat/mcp-exploitation'
-del ForetMap 'feat/mcp-mode-productivite'
-del ForetMap 'feat/mcp-ops-scripts'
-del ForetMap 'feat/niveau-contenu-prof'
-del ForetMap 'feat/referents-eleves-auto'
-del ForetMap 'feat/taches-projets-dans-liste'
-del ForetMap 'feat/traceurs-rgpd'
-del ForetMap 'fix/assign-group-tache-faite'
-del ForetMap 'fix/audit-2026-11-lot-a-session'
-del ForetMap 'fix/autosave-fermeture-en-vol'
-del ForetMap 'fix/gl-feuillets-soldes-prives'
-del ForetMap 'fix/gl-relais-course'
-del ForetMap 'fix/mcp-oauth-autoriser-csp'
-del ForetMap 'fix/mcp-oauth-redirect-html'
-del ForetMap 'fix/migration-327-mcp'
-del ForetMap 'fix/migration-366-check'
-del ForetMap 'fix/plan-logout-cache'
-del ForetMap 'integration/college'
-del ForetMap 'integration/cpt'
-del ForetMap 'orch/c1'
-del ForetMap 'orch/c2'
-del ForetMap 'orch/f7'
-del ForetMap 'orch/fixture'
-del ForetMap 'orch/integration'
-del ForetMap 'orch/q'
-del ForetMap 'orch/t3'
-del ForetMap 'style/prettier-registre-mcp'
+del ForetMap 'ccr-053a690e-9r03tw' 8c59a4d9f
+del ForetMap 'ccr-1655b650-jomqrt' 75628f843
+del ForetMap 'ccr-1cccffe6-b5q102' a51167a8a
+del ForetMap 'ccr-1d7e09eb-k0al1h' fd4049c6c
+del ForetMap 'ccr-2763ba0a-vtlzj0' 5edb48ba1
+del ForetMap 'ccr-2d24875f-xhg14z' 8824f5ec4
+del ForetMap 'ccr-38437fa3-reobrh' e0903f95c
+del ForetMap 'ccr-3ab5180c-rt99qu' 1c063fc82
+del ForetMap 'ccr-456ac4c5-j18hh5' c50a9dad0
+del ForetMap 'ccr-50daa600-0qjjnp' 449cf4417
+del ForetMap 'ccr-6378f986-kdl65v' 82caa8544
+del ForetMap 'ccr-6e2d01cf-mjjzyk' 460a7e144
+del ForetMap 'ccr-76cf7f79-2koey6' 46acb25ad
+del ForetMap 'ccr-7a194684-0yju4z' 81d4d39a0
+del ForetMap 'ccr-7a74f4e1-gtccwj' 5c22b2198
+del ForetMap 'ccr-841ce7bf-muo8nu' f9edf2c2d
+del ForetMap 'ccr-9c6dc3d1-i6tbr9' 7d6772445
+del ForetMap 'ccr-a0690543-x9jku6' 1b62a2c49
+del ForetMap 'ccr-a21d8dda-r242gy' cce168e7e
+del ForetMap 'ccr-aa97f4a0-qecjpw' 09993db95
+del ForetMap 'ccr-b760f2f6-gexutu' 2d1f0b13e
+del ForetMap 'ccr-bbf3e994-6u7cqg' 72d2bb276
+del ForetMap 'ccr-cde4828d-ovcj27' a1a8a6e35
+del ForetMap 'ccr-e9cce2cf-2jbm8a' 09ead4aab
+del ForetMap 'ccr-eb06b99e-fba7yh' 66baa2dac
+del ForetMap 'ccr-ec6826ef-qe0rld' c09c2b745
+del ForetMap 'ccr-f4200331-40ynqg' ae9536251
+del ForetMap 'ccr-f42c4492-21b6yw' 1279a3a4e
+del ForetMap 'ccr-f9c20da8-g23jak' 6e1b4d8ad
+del ForetMap 'ccr-fb9b2a47-lbdqrm' 394b89572
+del ForetMap 'ccr-fbe6b30f-bh48y5' 9b5aa5a2b
+del ForetMap 'ccr-ffcfac9b-yas9l9' 2d9ddbacb
+del ForetMap 'chore/cpt-coordination' 8007916f2
+del ForetMap 'chore/deploy-check-exposition' 00caa6720
+del ForetMap 'chore/pr-workflow-rule' 99499bd91
+del ForetMap 'chore/verif-pipeline-prive' 8d04da75e
+del ForetMap 'claude/admiring-pasteur-xhl0ic' c530b8d13
+del ForetMap 'claude/adoring-dirac-gffjze' a0e0df68a
+del ForetMap 'claude/affectionate-hawking-ra83tc' 4e2dc6ff7
+del ForetMap 'claude/audit-fm-lot1-socle' dde831602
+del ForetMap 'claude/audit-fm-lot10-pedago' 0bfa03be6
+del ForetMap 'claude/audit-fm-lot11-front-session' 8b1373501
+del ForetMap 'claude/audit-fm-lot2-mcp' c676bc1cd
+del ForetMap 'claude/audit-fm-lot3-auth' 1299aaeaf
+del ForetMap 'claude/audit-fm-lot4-rbac-groupes' 19a961644
+del ForetMap 'claude/audit-fm-lot5-taches' dbe5ecd88
+del ForetMap 'claude/audit-fm-lot6-social' d38fd1e42
+del ForetMap 'claude/audit-fm-lot7-terrain' f7c4314f5
+del ForetMap 'claude/audit-fm-lot8-medias' 8402068a3
+del ForetMap 'claude/audit-fm-lot9-quiz' a31a2d7c9
+del ForetMap 'claude/beautiful-noether-x1d67i' 8400f1498
+del ForetMap 'claude/beautiful-ride-1tc61a' dfc8b0196
+del ForetMap 'claude/blissful-carson-jr3gl7' 3caded7da
+del ForetMap 'claude/claude-md-liens' 0de9871e5
+del ForetMap 'claude/confident-ptolemy-9efybx' 7fb9a8b75
+del ForetMap 'claude/couleurs-centre-hors-ligne' ce8797670
+del ForetMap 'claude/dazzling-hawking-pqfrio' e02c76d09
+del ForetMap 'claude/eager-carson-fdhwlw' 22eb495df
+del ForetMap 'claude/ecstatic-dirac-omdpag' e3845f745
+del ForetMap 'claude/ecstatic-pascal-f6f0ik' 0acde1314
+del ForetMap 'claude/enov-configurable-module-u6hekz' bdcad2f2a
+del ForetMap 'claude/enov-highlight-motion' d9cf15c01
+del ForetMap 'claude/focused-brown-o91sw0' 17d3c011a
+del ForetMap 'claude/gl-audit-1130-lot-01' f0ba8146c
+del ForetMap 'claude/gl-audit-1130-lot-02' e3fc79cb0
+del ForetMap 'claude/gl-audit-1130-lot-03' 1a364900a
+del ForetMap 'claude/gl-audit-1130-lot-04' 3e1e4afac
+del ForetMap 'claude/gl-audit-1130-lot-05' 2c699eb9e
+del ForetMap 'claude/gl-audit-1130-lot-06' 73f67c67f
+del ForetMap 'claude/gl-audit-1130-lot-07' dc76ec6bd
+del ForetMap 'claude/gl-audit-1130-lot-08' 229c2a909
+del ForetMap 'claude/gl-audit-1130-lot-09' 3c1630284
+del ForetMap 'claude/gl-audit-1130-lot-10' 6bc7cb3c2
+del ForetMap 'claude/gl-audit-1130-lot-11' 087ebf6a3
+del ForetMap 'claude/gl-audit-1130-lot-12' 7976e7890
+del ForetMap 'claude/gl-audit-1130-lot-13' ac652f6c1
+del ForetMap 'claude/gl-audit-1130-lot-14' f2123d374
+del ForetMap 'claude/gl-audit-1130-lot-15' a489995d6
+del ForetMap 'claude/gl-audit-1130-lot-16' 292a7f96a
+del ForetMap 'claude/gl-audit-1130-revue' 70dbf6499
+del ForetMap 'claude/gl-audit-1201' 5fdeeff75
+del ForetMap 'claude/gl-audit-1201-lot-a' 898e31441
+del ForetMap 'claude/gl-audit-1201-lot-b' be417d9e4
+del ForetMap 'claude/gl-audit-1201-lot-c' ee58cf39a
+del ForetMap 'claude/gl-audit-1201-lot-d' b2749da71
+del ForetMap 'claude/gl-audit-1201-lot-e' 2e5dd98c3
+del ForetMap 'claude/gl-audit-1201-lot-f' 420eb0ac8
+del ForetMap 'claude/gl-audit-1201-lot-g' 5e247205e
+del ForetMap 'claude/gl-audit-1201-lot-h' 7ab2e267c
+del ForetMap 'claude/gl-audit-1201-lot-i' 0f0670998
+del ForetMap 'claude/gl-audit-1201-lot-j' 57525b7e6
+del ForetMap 'claude/gl-audit-1201-lot-k' 385d52279
+del ForetMap 'claude/gl-audit-1201-lot-l' 889937e3f
+del ForetMap 'claude/gl-audit-1201-lot-m' 0fe067be1
+del ForetMap 'claude/gl-audit-1201-lot-n' 9dab4f1e3
+del ForetMap 'claude/gl-audit-1201-lot-o' cb2981b19
+del ForetMap 'claude/gl-audit-1201-revue' f1c186083
+del ForetMap 'claude/gl-audit-1201b' 47563e308
+del ForetMap 'claude/gl-audit-1202-lot-a' 9a5ebb3ae
+del ForetMap 'claude/gl-audit-1202-lot-b' f8b8b6df4
+del ForetMap 'claude/gl-audit-1202-lot-c' 577afd2b7
+del ForetMap 'claude/gl-audit-1202-lot-d' a15027ce3
+del ForetMap 'claude/gl-audit-1202-lot-e' 8b5f027df
+del ForetMap 'claude/gl-audit-1202-lot-f' 3c6bc6075
+del ForetMap 'claude/gl-audit-1202-lot-g' 544c86756
+del ForetMap 'claude/gl-audit-1202-lot-h' 922595146
+del ForetMap 'claude/gl-audit-1202-lot-i' 909daa2bb
+del ForetMap 'claude/gl-audit-1202-lot-j' 437a6f369
+del ForetMap 'claude/gl-audit-1202-lot-k' 801a31f29
+del ForetMap 'claude/gl-audit-1202-revue' ac151284b
+del ForetMap 'claude/gl-audit-1203' ad515927f
+del ForetMap 'claude/gl-audit-1203-lot-a' b433f2bf3
+del ForetMap 'claude/gl-audit-1203-lot-b' 7feb86b32
+del ForetMap 'claude/gl-audit-1203-lot-c' 94a9208b6
+del ForetMap 'claude/gl-audit-1203-lot-d' ba7469d6e
+del ForetMap 'claude/gl-audit-1203-lot-e' 282eeb486
+del ForetMap 'claude/gl-audit-1203-lot-f' 78c78ea1c
+del ForetMap 'claude/gl-audit-1203-lot-h' d4274b010
+del ForetMap 'claude/gl-audit-1203-lot-i' 0acdeb67f
+del ForetMap 'claude/gl-audit-1203-lot-j' d4b5d2626
+del ForetMap 'claude/gl-audit-1203-revue' f4b96f3ec
+del ForetMap 'claude/gl-audit-lot1-ecrans-relus' 1cd819aeb
+del ForetMap 'claude/gl-audit-lot2-droits-serveur' a748c3ad3
+del ForetMap 'claude/gl-audit-lot3-editeurs' 29d8241dc
+del ForetMap 'claude/gl-audit-lot4-contenu-servi' c621254be
+del ForetMap 'claude/gl-audit-lot5-pots-de-sorts' d0c63c41d
+del ForetMap 'claude/gl-audit-lot6-comptes-classes' 7b5ea5287
+del ForetMap 'claude/gl-audit-lot7-carnet-recompenses' 1dfb5025c
+del ForetMap 'claude/gl-audit-lot8-imports' 8372e08c7
+del ForetMap 'claude/gl-decisions-contenu-1' e66da3c9f
+del ForetMap 'claude/gl-decisions-contenu-2' 1a76d42f0
+del ForetMap 'claude/gl-decisions-contenu-3' e8e48264e
+del ForetMap 'claude/gl-decisions-contenu-4' 23f08f2cb
+del ForetMap 'claude/gl-decisions-contenu-5' 890018c7a
+del ForetMap 'claude/gl-decisions-contenu-6' d4f509e2d
+del ForetMap 'claude/gl-decisions-ecrans-1' 50a654b4f
+del ForetMap 'claude/gl-decisions-ecrans-10' 6f6fdb447
+del ForetMap 'claude/gl-decisions-ecrans-11' 7f9b7a137
+del ForetMap 'claude/gl-decisions-ecrans-2' c794e9685
+del ForetMap 'claude/gl-decisions-ecrans-3' 31e621513
+del ForetMap 'claude/gl-decisions-ecrans-4' 57531b80c
+del ForetMap 'claude/gl-decisions-ecrans-5' b98a77770
+del ForetMap 'claude/gl-decisions-ecrans-6' 963fc1e8c
+del ForetMap 'claude/gl-decisions-ecrans-7' 633d76d5c
+del ForetMap 'claude/gl-decisions-ecrans-8' b796fb8e4
+del ForetMap 'claude/gl-decisions-ecrans-9' ac1ad8405
+del ForetMap 'claude/gl-decisions-fin-1' d2fbed419
+del ForetMap 'claude/gl-decisions-fin-2' 8e9450dea
+del ForetMap 'claude/gl-decisions-kit' de2c90a10
+del ForetMap 'claude/gl-decisions-kit-2' f0c653be2
+del ForetMap 'claude/gl-decisions-kit-3' 4ecc01746
+del ForetMap 'claude/gl-decisions-moteur-1' 0ebfee73e
+del ForetMap 'claude/gl-decisions-moteur-2' b63b17728
+del ForetMap 'claude/gl-decisions-moteur-3' a854d3cc6
+del ForetMap 'claude/gl-decisions-moteur-4' 527c14d60
+del ForetMap 'claude/gl-decisions-moteur-5' 57d1804b2
+del ForetMap 'claude/gl-ecrans-de-seance' 60b3f0711
+del ForetMap 'claude/gl-ecrans-de-seance-lot2' 73b2930d5
+del ForetMap 'claude/gl-ecrans-de-seance-lot3' 31ad346f4
+del ForetMap 'claude/gl-ecrans-de-seance-lot4' 7384a2191
+del ForetMap 'claude/gl-ecrans-de-seance-lot5' dddf5be82
+del ForetMap 'claude/gl-ensemble-unifie-donnees' 843e91e44
+del ForetMap 'claude/gl-mascottes-affichage' e49ea4c93
+del ForetMap 'claude/gl-prompt-unifie-donnees' 35597eda4
+del ForetMap 'claude/gl-sim-contenu-prod' b603ab647
+del ForetMap 'claude/gl-tenir-lot2-tablette' ea66f7958
+del ForetMap 'claude/gl-tenir-lot3-trame' 7dd656baa
+del ForetMap 'claude/jolly-planck-a0by4s' 1e61351b4
+del ForetMap 'claude/lot5-seances-taches' b00a37ca2
+del ForetMap 'claude/modest-hypatia-ylzy9e' 65a042b6f
+del ForetMap 'claude/optimistic-mendel-bdzhcz' ef9d4c19c
+del ForetMap 'claude/surete-avatars-serveur' 9c36f7416
+del ForetMap 'claude/surete-codes-acces' e576f44b3
+del ForetMap 'claude/surete-conservation' f982a3e30
+del ForetMap 'claude/surete-double-authentification' 44b6c440f
+del ForetMap 'claude/surete-gardes-de-rang' 0db7dd337
+del ForetMap 'claude/tender-mccarthy-d0bmeu' 4ae761468
+del ForetMap 'claude/textes-neutres' bb03b229d
+del ForetMap 'claude/ui-ux-ci-au-vert' 052a98933
+del ForetMap 'claude/ui-ux-css-admin-a-la-demande' 278ff020e
+del ForetMap 'claude/ui-ux-css-connexion' e00eb8887
+del ForetMap 'claude/ui-ux-poids-connexion' 29f1cb88c
+del ForetMap 'claude/ui-ux-repere-touchable' f6858a50a
+del ForetMap 'claude/ui-ux-stabilise-tests' 1ca1dc941
+del ForetMap 'claude/ui-ux-vignettes-mascotte' 03961c163
+del ForetMap 'claude/ui-ux-visite-lot1-3' 8a4da3421
+del ForetMap 'claude/ui-ux-visite-lot2' 023bc6b0f
+del ForetMap 'claude/ui-ux-visite-lot4' 8a439abae
+del ForetMap 'claude/ui-ux-visite-lot5' 5353d5f83
+del ForetMap 'claude/ui-ux-visite-lot6' efe3be2e7
+del ForetMap 'claude/ui-ux-visite-r0' b3ea2dd76
+del ForetMap 'cursor/critical-bug-investigation-1aa5' 854b9aa2b
+del ForetMap 'cursor/critical-bug-investigation-263b' 725840e54
+del ForetMap 'cursor/critical-bug-investigation-3a0f' 2e21c6e88
+del ForetMap 'cursor/critical-bug-investigation-46e0' 18c7437a1
+del ForetMap 'cursor/critical-bug-investigation-601c' 1608a1cac
+del ForetMap 'cursor/critical-bug-investigation-865c' a23192012
+del ForetMap 'cursor/critical-bug-investigation-a171' fc917366a
+del ForetMap 'cursor/critical-bug-investigation-d387' 8b76a56f1
+del ForetMap 'cursor/critical-bug-resolution-45ab' f68c948ab
+del ForetMap 'cursor/critical-bug-resolution-7e90' 7c44ecb76
+del ForetMap 'cursor/critical-bug-resolution-8ea7' 45c1ef829
+del ForetMap 'cursor/critical-bug-resolution-c442' 6c54db13d
+del ForetMap 'cursor/engineering-documentation-updates-384e' ac479d60d
+del ForetMap 'cursor/engineering-documentation-updates-7d2f' b693c4034
+del ForetMap 'cursor/engineering-documentation-updates-d70a' 3156d6619
+del ForetMap 'cursor/engineering-documentation-updates-e78b' 461098a60
+del ForetMap 'cursor/fix-task-dnd-reorder-281b' 675911198
+del ForetMap 'cursor/perf-lot1-double-boot-e486' 04116fb47
+del ForetMap 'cursor/perf-lot2-plants-summary-e486' 2bbfceb01
+del ForetMap 'cursor/perf-lot3-tasks-windows-e486' 19d1f5c58
+del ForetMap 'cursor/perf-lot4-sw-cache-e486' 7f7a02071
+del ForetMap 'cursor/perf-map-change-fetch-e486' b8c3c3ef8
+del ForetMap 'cursor/technical-documentation-improvements-8071' 708027049
+del ForetMap 'cursor/technical-documentation-upkeep-96a6' dc90e13b6
+del ForetMap 'docs/mcp-activate-guide' 9db03efc3
+del ForetMap 'docs/plan-product-routing-runbook' 9ea55d8fc
+del ForetMap 'docs/prompts-fin-novembre-2026' 71d8f8db0
+del ForetMap 'docs/weekly-technical-refresh' f8e481f43
+del ForetMap 'enov/relecture-dossier-2026-11-10' 3c6d118f3
+del ForetMap 'feat/college-c1' 2f65200cb
+del ForetMap 'feat/college-c2' 8f917dc27
+del ForetMap 'feat/college-c3' 704d8c3af
+del ForetMap 'feat/college-c4' b6df36b03
+del ForetMap 'feat/college-c5' e04f3f541
+del ForetMap 'feat/college-c6' 1a324172f
+del ForetMap 'feat/college-d1' e8f013e27
+del ForetMap 'feat/college-d2' 2fe6eaba4
+del ForetMap 'feat/college-d3' 6ef00bfb3
+del ForetMap 'feat/college-d4' bac88f5c3
+del ForetMap 'feat/college-d5' 75f383bb0
+del ForetMap 'feat/college-d6' 28c7998c4
+del ForetMap 'feat/cpt-f1' ead03e3e5
+del ForetMap 'feat/cpt-f2' 5ed6410d1
+del ForetMap 'feat/cpt-f3' 2553baa1f
+del ForetMap 'feat/cpt-f4' 252018deb
+del ForetMap 'feat/cpt-f5' 844284318
+del ForetMap 'feat/cpt-f6' 7b7e38e20
+del ForetMap 'feat/enov-deux-niveaux' f6261b790
+del ForetMap 'feat/enov-plans-annotes-impression' 5ec4e7cf2
+del ForetMap 'feat/id-keys-outcomes' cd1623a96
+del ForetMap 'feat/mcp-connecteur-claude' aa485e2b3
+del ForetMap 'feat/mcp-exploitation' 1a31a6e9a
+del ForetMap 'feat/mcp-mode-productivite' dbd15c6ce
+del ForetMap 'feat/mcp-ops-scripts' d65da84d9
+del ForetMap 'feat/niveau-contenu-prof' 06f7c6e8d
+del ForetMap 'feat/referents-eleves-auto' 5cad3b46d
+del ForetMap 'feat/taches-projets-dans-liste' 8880d3a39
+del ForetMap 'feat/traceurs-rgpd' 65a2e792f
+del ForetMap 'fix/assign-group-tache-faite' 8cee21ee8
+del ForetMap 'fix/audit-2026-11-lot-a-session' cdb29f897
+del ForetMap 'fix/autosave-fermeture-en-vol' 850d24520
+del ForetMap 'fix/gl-feuillets-soldes-prives' 3fccad896
+del ForetMap 'fix/gl-relais-course' 5b4edad3b
+del ForetMap 'fix/mcp-oauth-autoriser-csp' 7bbcdaba1
+del ForetMap 'fix/mcp-oauth-redirect-html' 5fcb4762f
+del ForetMap 'fix/migration-327-mcp' 7d86cf4c6
+del ForetMap 'fix/migration-366-check' 64412c452
+del ForetMap 'fix/plan-logout-cache' 51a1ade5c
+del ForetMap 'integration/college' 54e365fec
+del ForetMap 'integration/cpt' 078e194f7
+del ForetMap 'orch/c1' ea43cb536
+del ForetMap 'orch/c2' a61157ece
+del ForetMap 'orch/f7' ff16743b5
+del ForetMap 'orch/fixture' 709442ce7
+del ForetMap 'orch/integration' 380a32065
+del ForetMap 'orch/q' ff4c51d76
+del ForetMap 'orch/t3' 2c7e09749
+del ForetMap 'style/prettier-registre-mcp' 85a68861e
 
 # --- IOT_n3 (48 branches)
-del IOT_n3 'claude/audit-ota-system-iZ4B8'
-del IOT_n3 'claude/charming-goldberg-xbzm40'
-del IOT_n3 'claude/claude-md-liens'
-del IOT_n3 'claude/firmware-tidal-analysis-zi7c6x'
-del IOT_n3 'claude/optimistic-bohr-g5edbe'
-del IOT_n3 'claude/pensive-knuth-1al1dx'
-del IOT_n3 'claude/pointeurs-serveur-6.61.1-ffp5cs-15.36'
-del IOT_n3 'cursor/critical-bug-identification-86b2'
-del IOT_n3 'cursor/critical-bug-inspection-0e5d'
-del IOT_n3 'cursor/critical-bug-inspection-6452'
-del IOT_n3 'cursor/critical-bug-inspection-a1d0'
-del IOT_n3 'cursor/critical-bug-inspection-ef91'
-del IOT_n3 'cursor/critical-bug-investigation-02f2'
-del IOT_n3 'cursor/critical-bug-investigation-1bfc'
-del IOT_n3 'cursor/critical-bug-investigation-1e02'
-del IOT_n3 'cursor/critical-bug-investigation-1f32'
-del IOT_n3 'cursor/critical-bug-investigation-3199'
-del IOT_n3 'cursor/critical-bug-investigation-3ebe'
-del IOT_n3 'cursor/critical-bug-investigation-417a'
-del IOT_n3 'cursor/critical-bug-investigation-6524'
-del IOT_n3 'cursor/critical-bug-investigation-6660'
-del IOT_n3 'cursor/critical-bug-investigation-7d96'
-del IOT_n3 'cursor/critical-bug-investigation-7f7e'
-del IOT_n3 'cursor/critical-bug-investigation-9432'
-del IOT_n3 'cursor/critical-bug-investigation-9618'
-del IOT_n3 'cursor/critical-bug-investigation-a567'
-del IOT_n3 'cursor/critical-bug-investigation-a937'
-del IOT_n3 'cursor/critical-bug-investigation-bd62'
-del IOT_n3 'cursor/critical-bug-investigation-be0e'
-del IOT_n3 'cursor/critical-bug-investigation-c844'
-del IOT_n3 'cursor/critical-bug-investigation-d77d'
-del IOT_n3 'cursor/critical-bug-investigation-e91f'
-del IOT_n3 'cursor/critical-bug-investigation-ec6c'
-del IOT_n3 'cursor/critical-bug-investigation-fde8'
-del IOT_n3 'cursor/critical-bug-investigation-fe9f'
-del IOT_n3 'cursor/critical-bug-resolution-2bdf'
-del IOT_n3 'cursor/critical-correctness-bugs-3065'
-del IOT_n3 'cursor/critical-correctness-bugs-40a9'
-del IOT_n3 'cursor/critical-correctness-bugs-80e7'
-del IOT_n3 'cursor/critical-correctness-bugs-8459'
-del IOT_n3 'cursor/critical-correctness-bugs-8da7'
-del IOT_n3 'cursor/critical-correctness-bugs-9f00'
-del IOT_n3 'cursor/critical-correctness-bugs-addb'
-del IOT_n3 'cursor/critical-correctness-bugs-bce6'
-del IOT_n3 'cursor/critical-correctness-bugs-d98d'
-del IOT_n3 'cursor/critical-correctness-bugs-f44b'
-del IOT_n3 'cursor/development-environment-setup-1ce2'
-del IOT_n3 'feat/arduino-esp32-33-wroom'
+del IOT_n3 'claude/audit-ota-system-iZ4B8' 05cde1b8e
+del IOT_n3 'claude/charming-goldberg-xbzm40' a47fdf09f
+del IOT_n3 'claude/claude-md-liens' a1c69e9b2
+del IOT_n3 'claude/firmware-tidal-analysis-zi7c6x' 012d75cf1
+del IOT_n3 'claude/optimistic-bohr-g5edbe' 7c8563b46
+del IOT_n3 'claude/pensive-knuth-1al1dx' dc1b4ec18
+del IOT_n3 'claude/pointeurs-serveur-6.61.1-ffp5cs-15.36' 91e95c14a
+del IOT_n3 'cursor/critical-bug-identification-86b2' 7f8317844
+del IOT_n3 'cursor/critical-bug-inspection-0e5d' dc2b31457
+del IOT_n3 'cursor/critical-bug-inspection-6452' 5582d37d3
+del IOT_n3 'cursor/critical-bug-inspection-a1d0' 9a80e6497
+del IOT_n3 'cursor/critical-bug-inspection-ef91' 8d4518f42
+del IOT_n3 'cursor/critical-bug-investigation-02f2' 0b0e23403
+del IOT_n3 'cursor/critical-bug-investigation-1bfc' 4ef7a2f4b
+del IOT_n3 'cursor/critical-bug-investigation-1e02' e66d595bb
+del IOT_n3 'cursor/critical-bug-investigation-1f32' baa791377
+del IOT_n3 'cursor/critical-bug-investigation-3199' 952c0bc2a
+del IOT_n3 'cursor/critical-bug-investigation-3ebe' 645402747
+del IOT_n3 'cursor/critical-bug-investigation-417a' ce6c87754
+del IOT_n3 'cursor/critical-bug-investigation-6524' 4afe38417
+del IOT_n3 'cursor/critical-bug-investigation-6660' 815c5821c
+del IOT_n3 'cursor/critical-bug-investigation-7d96' 4a4d2481b
+del IOT_n3 'cursor/critical-bug-investigation-7f7e' 321d54d1f
+del IOT_n3 'cursor/critical-bug-investigation-9432' 4f9cd158e
+del IOT_n3 'cursor/critical-bug-investigation-9618' c3e7d600f
+del IOT_n3 'cursor/critical-bug-investigation-a567' aed4e24e1
+del IOT_n3 'cursor/critical-bug-investigation-a937' 34b721701
+del IOT_n3 'cursor/critical-bug-investigation-bd62' db07a3f8d
+del IOT_n3 'cursor/critical-bug-investigation-be0e' a1bff2010
+del IOT_n3 'cursor/critical-bug-investigation-c844' bd9467026
+del IOT_n3 'cursor/critical-bug-investigation-d77d' 5b8ffd65a
+del IOT_n3 'cursor/critical-bug-investigation-e91f' 8642d9fb2
+del IOT_n3 'cursor/critical-bug-investigation-ec6c' dcd701e08
+del IOT_n3 'cursor/critical-bug-investigation-fde8' 3a7adf4e2
+del IOT_n3 'cursor/critical-bug-investigation-fe9f' 4b34676f7
+del IOT_n3 'cursor/critical-bug-resolution-2bdf' 4ddb1aec7
+del IOT_n3 'cursor/critical-correctness-bugs-3065' 3a7adf4e2
+del IOT_n3 'cursor/critical-correctness-bugs-40a9' 3a7adf4e2
+del IOT_n3 'cursor/critical-correctness-bugs-80e7' 3a7adf4e2
+del IOT_n3 'cursor/critical-correctness-bugs-8459' 3a7adf4e2
+del IOT_n3 'cursor/critical-correctness-bugs-8da7' 3664857d4
+del IOT_n3 'cursor/critical-correctness-bugs-9f00' 3a7adf4e2
+del IOT_n3 'cursor/critical-correctness-bugs-addb' c0edabe70
+del IOT_n3 'cursor/critical-correctness-bugs-bce6' 3a7adf4e2
+del IOT_n3 'cursor/critical-correctness-bugs-d98d' 097c9e04a
+del IOT_n3 'cursor/critical-correctness-bugs-f44b' 3a7adf4e2
+del IOT_n3 'cursor/development-environment-setup-1ce2' 5425102d8
+del IOT_n3 'feat/arduino-esp32-33-wroom' 11e29d0b2
 
 # --- desktop-tutorial (1 branches)
-del desktop-tutorial 'ffp3cs_test'
+del desktop-tutorial 'ffp3cs_test' 0c9c1c24a
 
 # --- ffp3 (1 branches)
-del ffp3 'cursor/general-project-debugging-31d8'
+del ffp3 'cursor/general-project-debugging-31d8' 24f997dac
 
 # --- ffp5cs (10 branches)
-del ffp5cs 'S3-test'
-del ffp5cs 'affinagelocal'
-del ffp5cs 'claude/github-esp32-pio-build-VbpIV'
-del ffp5cs 'cursor/refactor-automatisme-cpp-8682'
-del ffp5cs 'feat/sequential-network-simple'
-del ffp5cs 'non-bloquant'
-del ffp5cs 'prov2'
-del ffp5cs 'veille'
-del ffp5cs 'wifi'
-del ffp5cs 'étape'
+del ffp5cs 'S3-test' b822dbff4
+del ffp5cs 'affinagelocal' dae3063b8
+del ffp5cs 'claude/github-esp32-pio-build-VbpIV' 1a4d8ba4a
+del ffp5cs 'cursor/refactor-automatisme-cpp-8682' e19873dbb
+del ffp5cs 'feat/sequential-network-simple' dd98b7da9
+del ffp5cs 'non-bloquant' ba1017681
+del ffp5cs 'prov2' c20fa0bb0
+del ffp5cs 'veille' debf83ffe
+del ffp5cs 'wifi' c20fa0bb0
+del ffp5cs 'étape' 9f2cdc49f
 
 # --- index_olution (4 branches)
-del index_olution 'claude/claude-md-liens'
-del index_olution 'claude/code-optimization-architecture-5spncc'
-del index_olution 'claude/fix-photo-display-tHT1P'
-del index_olution 'claude/mobile-menu-login-icon-sqHk2'
+del index_olution 'claude/claude-md-liens' 10f801ba0
+del index_olution 'claude/code-optimization-architecture-5spncc' 0946047ba
+del index_olution 'claude/fix-photo-display-tHT1P' 3eceef329
+del index_olution 'claude/mobile-menu-login-icon-sqHk2' 95dd49e0f
 
 # --- mood_prod (141 branches)
-del mood_prod 'ccr-00825ea3-itxvvn'
-del mood_prod 'ccr-0636c5d5-hob8p3'
-del mood_prod 'ccr-085a334d-3enwwb'
-del mood_prod 'ccr-0f21766b-xxxuqe'
-del mood_prod 'ccr-1d907125-can4gw'
-del mood_prod 'ccr-21774eaa-28ocu2'
-del mood_prod 'ccr-2390b714-0bifey'
-del mood_prod 'ccr-2502b6f4-qs0pvq'
-del mood_prod 'ccr-317d8ea3-nri1pb'
-del mood_prod 'ccr-3306fe4b-4db3lq'
-del mood_prod 'ccr-3404b473-l22h17'
-del mood_prod 'ccr-340a8e1c-gt6j2s'
-del mood_prod 'ccr-437832fb-wksquy'
-del mood_prod 'ccr-44febca4-s4b6ij'
-del mood_prod 'ccr-496e51bc-ynlf23'
-del mood_prod 'ccr-54a5762c-mut2qy'
-del mood_prod 'ccr-59fc91fe-3d4m0s'
-del mood_prod 'ccr-6a760434-d2i6oh'
-del mood_prod 'ccr-7d6b9913-ipl0kn'
-del mood_prod 'ccr-855d7219-raeu6v'
-del mood_prod 'ccr-99b946ed-rxkasl'
-del mood_prod 'ccr-9b63c5d4-4jzsqz'
-del mood_prod 'ccr-9cd80c8d-1ay0f9'
-del mood_prod 'ccr-a2000e00-3mjqwt'
-del mood_prod 'ccr-b68a52c3-8fdoc0'
-del mood_prod 'ccr-b9de7279-43b67l'
-del mood_prod 'ccr-d4cb7c14-an7v5v'
-del mood_prod 'ccr-d583760b-ugj9er'
-del mood_prod 'ccr-e61ef1fc-vasg0k'
-del mood_prod 'ccr-e6d9a2dc-19c6qa'
-del mood_prod 'ccr-f75bc25f-9vd4ry'
-del mood_prod 'ccr-f7e063c2-b94bsr'
-del mood_prod 'ccr-fb9b2a47-lbdqrm'
-del mood_prod 'claude/acceleration'
-del mood_prod 'claude/admiring-faraday-cafxfy'
-del mood_prod 'claude/amazing-turing-2ubcih'
-del mood_prod 'claude/appreciations-bulletin-0-4-0-5v211d'
-del mood_prod 'claude/assainissement'
-del mood_prod 'claude/bandeau-maintenance'
-del mood_prod 'claude/beautiful-archimedes-gpz6hh'
-del mood_prod 'claude/busy-thompson-vg9ppk'
-del mood_prod 'claude/ci-phpdoc-179658724518291'
-del mood_prod 'claude/claude-md-liens'
-del mood_prod 'claude/coherence-503'
-del mood_prod 'claude/compassionate-franklin-k3u3j7'
-del mood_prod 'claude/cool-thompson-pv2xoj'
-del mood_prod 'claude/cron-path'
-del mood_prod 'claude/delete-with-student-data'
-del mood_prod 'claude/eager-darwin-d9rzr8'
-del mood_prod 'claude/epic-franklin-ln3jzq'
-del mood_prod 'claude/forcer-incompatibles'
-del mood_prod 'claude/grouptool-gapfill'
-del mood_prod 'claude/kind-carson-07j136'
-del mood_prod 'claude/liste-blanche-auto'
-del mood_prod 'claude/local-olutionlive-auto-update-3z62bg'
-del mood_prod 'claude/lot1-bascule-fin'
-del mood_prod 'claude/lot1-openstartedbefore'
-del mood_prod 'claude/lot5'
-del mood_prod 'claude/lots-2-3'
-del mood_prod 'claude/manifeste-versions-prod'
-del mood_prod 'claude/menage-sante'
-del mood_prod 'claude/merge-regrade-refused'
-del mood_prod 'claude/moodle-plugin-enhancements-74cqhp'
-del mood_prod 'claude/new-session-b6lt70'
-del mood_prod 'claude/plugins-interface'
-del mood_prod 'claude/preprod-copie-legere'
-del mood_prod 'claude/pronote-connector-audit-9qu4kv'
-del mood_prod 'claude/pronote-ecriture'
-del mood_prod 'claude/pronote-ecriture-2'
-del mood_prod 'claude/pronote-grades-format-period-0pamx6'
-del mood_prod 'claude/pronote-lecture-1'
-del mood_prod 'claude/pronote-lecture-2'
-del mood_prod 'claude/pronote-matrice-droits'
-del mood_prod 'claude/pronote-rgpd'
-del mood_prod 'claude/purge-annotations-rename'
-del mood_prod 'claude/relecture-generale'
-del mood_prod 'claude/rien-a-mettre-a-jour'
-del mood_prod 'claude/routeur'
-del mood_prod 'claude/sans-dev-fd'
-del mood_prod 'claude/sauvegarde-ftps'
-del mood_prod 'claude/sauvegarde-json51'
-del mood_prod 'claude/sauvegarde-portable'
-del mood_prod 'claude/sauvegarde-ps51'
-del mood_prod 'claude/sauvegarde-sans-jeton'
-del mood_prod 'claude/scripts-executables'
-del mood_prod 'claude/sleepy-mccarthy-f81t2n'
-del mood_prod 'claude/suppression-tests'
-del mood_prod 'claude/sweet-turing-nfk3sw'
-del mood_prod 'claude/sync-manifeste'
-del mood_prod 'claude/tests-etendus'
-del mood_prod 'claude/testuser-politiques'
-del mood_prod 'claude/update-from-abridged'
-del mood_prod 'claude/vibrant-tesla-0s7g31'
-del mood_prod 'claude/wonderful-ramanujan-a335lf'
-del mood_prod 'cursor/appreciations-photos-c149'
-del mood_prod 'cursor/suivi-correctifs-037-bdd6'
-del mood_prod 'cursor/suivi-profil-appreciation-4fd0'
-del mood_prod 'docs/olutionsuivi-kit'
-del mood_prod 'feat/olutionmcp-assistant-options'
-del mood_prod 'fix/olutionmcp-phpcs-engine-test'
-del mood_prod 'flux-a-pronote'
-del mood_prod 'flux-b-sql-api'
-del mood_prod 'flux-c-liens'
-del mood_prod 'flux-d-qualite'
-del mood_prod 'flux-e-veille'
-del mood_prod 'flux-s-socle'
-del mood_prod 'integration-porte-entree'
-del mood_prod 'suivi/L02-collecteur'
-del mood_prod 'suivi/L03-memoire'
-del mood_prod 'suivi/L04-sources'
-del mood_prod 'suivi/L05-moteur'
-del mood_prod 'suivi/L06-kit'
-del mood_prod 'suivi/L07-collecte'
-del mood_prod 'suivi/L08-classe'
-del mood_prod 'suivi/L09-eleve'
-del mood_prod 'suivi/L10-mcp'
-del mood_prod 'suivi/L11-docs'
-del mood_prod 'suivi/L11-restes'
-del mood_prod 'suivi/L11-scenario'
-del mood_prod 'suivi/L11-securite'
-del mood_prod 'suivi/integration'
-del mood_prod 'suivi/ux-0.3.3'
-del mood_prod 'suivi03/N10-groupes'
-del mood_prod 'suivi03/N11-projets'
-del mood_prod 'suivi03/N12-groupes'
-del mood_prod 'suivi03/N1b-eleves'
-del mood_prod 'suivi03/N2a-categories'
-del mood_prod 'suivi03/N2b-periodes'
-del mood_prod 'suivi03/N3-collecte'
-del mood_prod 'suivi03/N4-pages'
-del mood_prod 'suivi03/N5-bilan6'
-del mood_prod 'suivi03/N6-appreciations'
-del mood_prod 'suivi03/N7-voix'
-del mood_prod 'suivi03/N8a-reliquats'
-del mood_prod 'suivi03/N8b-docs'
-del mood_prod 'suivi03/N8c-coutures'
-del mood_prod 'suivi03/N9-corrections'
-del mood_prod 'suivi03/NP-passerelle'
-del mood_prod 'suivi04/A3-corpus'
-del mood_prod 'suivi04/A5-moteur'
-del mood_prod 'transfert/sidecar-robustesse-2026-11'
+del mood_prod 'ccr-00825ea3-itxvvn' cb478783e
+del mood_prod 'ccr-0636c5d5-hob8p3' d8d6215dd
+del mood_prod 'ccr-085a334d-3enwwb' f2a06a589
+del mood_prod 'ccr-0f21766b-xxxuqe' ebb1923a5
+del mood_prod 'ccr-1d907125-can4gw' e287b22e7
+del mood_prod 'ccr-21774eaa-28ocu2' f9bd9ae24
+del mood_prod 'ccr-2390b714-0bifey' e04b9436d
+del mood_prod 'ccr-2502b6f4-qs0pvq' ee1c35890
+del mood_prod 'ccr-317d8ea3-nri1pb' 4cd3822e7
+del mood_prod 'ccr-3306fe4b-4db3lq' 233cb8564
+del mood_prod 'ccr-3404b473-l22h17' a25203d43
+del mood_prod 'ccr-340a8e1c-gt6j2s' adf8c6c5a
+del mood_prod 'ccr-437832fb-wksquy' 22d5cd417
+del mood_prod 'ccr-44febca4-s4b6ij' d0ebfb986
+del mood_prod 'ccr-496e51bc-ynlf23' d739f440f
+del mood_prod 'ccr-54a5762c-mut2qy' be93510fc
+del mood_prod 'ccr-59fc91fe-3d4m0s' bfd1f9d30
+del mood_prod 'ccr-6a760434-d2i6oh' 0d40bc6d7
+del mood_prod 'ccr-7d6b9913-ipl0kn' cc081ebbc
+del mood_prod 'ccr-855d7219-raeu6v' 59c4af14b
+del mood_prod 'ccr-99b946ed-rxkasl' 13c9754e5
+del mood_prod 'ccr-9b63c5d4-4jzsqz' c8ac20fa6
+del mood_prod 'ccr-9cd80c8d-1ay0f9' 43813ee04
+del mood_prod 'ccr-a2000e00-3mjqwt' f1d45aadc
+del mood_prod 'ccr-b68a52c3-8fdoc0' c7a67ff70
+del mood_prod 'ccr-b9de7279-43b67l' 3314be62c
+del mood_prod 'ccr-d4cb7c14-an7v5v' 41fcb3a54
+del mood_prod 'ccr-d583760b-ugj9er' 1f0fc6d06
+del mood_prod 'ccr-e61ef1fc-vasg0k' 894db24e4
+del mood_prod 'ccr-e6d9a2dc-19c6qa' f89b50ce4
+del mood_prod 'ccr-f75bc25f-9vd4ry' edbc909a8
+del mood_prod 'ccr-f7e063c2-b94bsr' d5cd9af77
+del mood_prod 'ccr-fb9b2a47-lbdqrm' 16d2985fa
+del mood_prod 'claude/acceleration' 7d98007b6
+del mood_prod 'claude/admiring-faraday-cafxfy' 1c42e5daf
+del mood_prod 'claude/amazing-turing-2ubcih' 1779f6a5f
+del mood_prod 'claude/appreciations-bulletin-0-4-0-5v211d' 4d1366dc5
+del mood_prod 'claude/assainissement' 141533124
+del mood_prod 'claude/bandeau-maintenance' 9184c9ac9
+del mood_prod 'claude/beautiful-archimedes-gpz6hh' 1371a1835
+del mood_prod 'claude/busy-thompson-vg9ppk' a0032a82e
+del mood_prod 'claude/ci-phpdoc-179658724518291' da6dfa444
+del mood_prod 'claude/claude-md-liens' dd5cc8429
+del mood_prod 'claude/coherence-503' 0f4a67ee6
+del mood_prod 'claude/compassionate-franklin-k3u3j7' f68c4b620
+del mood_prod 'claude/cool-thompson-pv2xoj' 7de2edd3b
+del mood_prod 'claude/cron-path' ae7fdc565
+del mood_prod 'claude/delete-with-student-data' a4489605b
+del mood_prod 'claude/eager-darwin-d9rzr8' d6469b601
+del mood_prod 'claude/epic-franklin-ln3jzq' 7cb49626e
+del mood_prod 'claude/forcer-incompatibles' 566835126
+del mood_prod 'claude/grouptool-gapfill' d9cfda0a6
+del mood_prod 'claude/kind-carson-07j136' 65c975027
+del mood_prod 'claude/liste-blanche-auto' c0a08c12a
+del mood_prod 'claude/local-olutionlive-auto-update-3z62bg' e1e910d2b
+del mood_prod 'claude/lot1-bascule-fin' 1387485e0
+del mood_prod 'claude/lot1-openstartedbefore' 0aca0b489
+del mood_prod 'claude/lot5' fc0a3fd1a
+del mood_prod 'claude/lots-2-3' fc31d090e
+del mood_prod 'claude/manifeste-versions-prod' c6e3bb5ca
+del mood_prod 'claude/menage-sante' bb7f8dee4
+del mood_prod 'claude/merge-regrade-refused' 37ecb4844
+del mood_prod 'claude/moodle-plugin-enhancements-74cqhp' 67f49779e
+del mood_prod 'claude/new-session-b6lt70' f8c631274
+del mood_prod 'claude/plugins-interface' 44baddf14
+del mood_prod 'claude/preprod-copie-legere' 7c9f4d928
+del mood_prod 'claude/pronote-connector-audit-9qu4kv' df7a0acdf
+del mood_prod 'claude/pronote-ecriture' 67cf06bd7
+del mood_prod 'claude/pronote-ecriture-2' 19a51c43b
+del mood_prod 'claude/pronote-grades-format-period-0pamx6' dc08584c7
+del mood_prod 'claude/pronote-lecture-1' fe708c493
+del mood_prod 'claude/pronote-lecture-2' 6d57a2dfb
+del mood_prod 'claude/pronote-matrice-droits' 9048b0412
+del mood_prod 'claude/pronote-rgpd' 17dafbfa6
+del mood_prod 'claude/purge-annotations-rename' 026fd8168
+del mood_prod 'claude/relecture-generale' a261c8702
+del mood_prod 'claude/rien-a-mettre-a-jour' d8162b0cb
+del mood_prod 'claude/routeur' 6a3ed7133
+del mood_prod 'claude/sans-dev-fd' d8d2b376b
+del mood_prod 'claude/sauvegarde-ftps' 908c4a736
+del mood_prod 'claude/sauvegarde-json51' 65da79f1d
+del mood_prod 'claude/sauvegarde-portable' 9330efc2a
+del mood_prod 'claude/sauvegarde-ps51' 4f739fb90
+del mood_prod 'claude/sauvegarde-sans-jeton' 770e629e0
+del mood_prod 'claude/scripts-executables' 34a80c21e
+del mood_prod 'claude/sleepy-mccarthy-f81t2n' 0f5458d77
+del mood_prod 'claude/suppression-tests' e58a2c65b
+del mood_prod 'claude/sweet-turing-nfk3sw' 05f9c740d
+del mood_prod 'claude/sync-manifeste' 1a7ddea9b
+del mood_prod 'claude/tests-etendus' b32472be2
+del mood_prod 'claude/testuser-politiques' 604cf7c33
+del mood_prod 'claude/update-from-abridged' d11585c34
+del mood_prod 'claude/vibrant-tesla-0s7g31' 35cb755b0
+del mood_prod 'claude/wonderful-ramanujan-a335lf' 278bf8abb
+del mood_prod 'cursor/appreciations-photos-c149' ce09c94c2
+del mood_prod 'cursor/suivi-correctifs-037-bdd6' e845cd2a0
+del mood_prod 'cursor/suivi-profil-appreciation-4fd0' e0cb43619
+del mood_prod 'docs/olutionsuivi-kit' 2e345e82f
+del mood_prod 'feat/olutionmcp-assistant-options' 794632474
+del mood_prod 'fix/olutionmcp-phpcs-engine-test' 7b8b8cbde
+del mood_prod 'flux-a-pronote' f1dada296
+del mood_prod 'flux-b-sql-api' 9c69b34d4
+del mood_prod 'flux-c-liens' d721fb1b0
+del mood_prod 'flux-d-qualite' 952f2fb51
+del mood_prod 'flux-e-veille' 40080d979
+del mood_prod 'flux-s-socle' 583d291d6
+del mood_prod 'integration-porte-entree' b07a21ab0
+del mood_prod 'suivi/L02-collecteur' dc25308ed
+del mood_prod 'suivi/L03-memoire' 584eb307b
+del mood_prod 'suivi/L04-sources' e1d6ad68e
+del mood_prod 'suivi/L05-moteur' 0e10425f1
+del mood_prod 'suivi/L06-kit' 5f3a690c5
+del mood_prod 'suivi/L07-collecte' bc9121bcf
+del mood_prod 'suivi/L08-classe' e94ec1cce
+del mood_prod 'suivi/L09-eleve' c8de746fc
+del mood_prod 'suivi/L10-mcp' 016ed9ea5
+del mood_prod 'suivi/L11-docs' f59dcedd3
+del mood_prod 'suivi/L11-restes' 093880cf6
+del mood_prod 'suivi/L11-scenario' 25fc8dd7b
+del mood_prod 'suivi/L11-securite' 625e9db1d
+del mood_prod 'suivi/integration' 22e2dc905
+del mood_prod 'suivi/ux-0.3.3' 82f98ff95
+del mood_prod 'suivi03/N10-groupes' 880eaa675
+del mood_prod 'suivi03/N11-projets' 073476eb6
+del mood_prod 'suivi03/N12-groupes' fe4e67570
+del mood_prod 'suivi03/N1b-eleves' ac39727b5
+del mood_prod 'suivi03/N2a-categories' bebc96a82
+del mood_prod 'suivi03/N2b-periodes' 2e7cebc03
+del mood_prod 'suivi03/N3-collecte' 2ef671039
+del mood_prod 'suivi03/N4-pages' 89c48d6d0
+del mood_prod 'suivi03/N5-bilan6' fa940cf85
+del mood_prod 'suivi03/N6-appreciations' efec9179e
+del mood_prod 'suivi03/N7-voix' 5318083fd
+del mood_prod 'suivi03/N8a-reliquats' 46dc3a6a3
+del mood_prod 'suivi03/N8b-docs' 5c86d58c8
+del mood_prod 'suivi03/N8c-coutures' 1a00e2d6e
+del mood_prod 'suivi03/N9-corrections' b9233869e
+del mood_prod 'suivi03/NP-passerelle' 63c7f8c91
+del mood_prod 'suivi04/A3-corpus' f0685be8f
+del mood_prod 'suivi04/A5-moteur' 0a4c63a7e
+del mood_prod 'transfert/sidecar-robustesse-2026-11' 418c47bac
 
 # --- n3_firmwires (108 branches)
-del n3_firmwires 'ccr-51cc7cc2-jl4a1z'
-del n3_firmwires 'ccr-7393679d-izsvvh'
-del n3_firmwires 'ccr-9823cbd8-s9nb58'
-del n3_firmwires 'ccr-c62858fd-opjkse'
-del n3_firmwires 'claude/add-claude-md-skills-srlksz'
-del n3_firmwires 'claude/audit-findings-implementation-bo8dlt'
-del n3_firmwires 'claude/audit-firmware-serveur-n3-hkcuau'
-del n3_firmwires 'claude/audit-main-firmwares-5CTIL'
-del n3_firmwires 'claude/blissful-brown-p10yvl'
-del n3_firmwires 'claude/bug-audit-glnd85'
-del n3_firmwires 'claude/chantier-reprise-agents-e4mls9'
-del n3_firmwires 'claude/chantier-reprise-docs-2mon14'
-del n3_firmwires 'claude/ci-pin-platformio-6119'
-del n3_firmwires 'claude/claude-md-liens'
-del n3_firmwires 'claude/code-optimization-architecture-kzyef8'
-del n3_firmwires 'claude/compassionate-thompson-d1mvn6'
-del n3_firmwires 'claude/ecstatic-mendel-85h13w'
-del n3_firmwires 'claude/email-server-concurrency-CQj2n'
-del n3_firmwires 'claude/epic-ritchie-dnciyb'
-del n3_firmwires 'claude/esp-sleep-toggle-control-der7dg'
-del n3_firmwires 'claude/esp32-pcb-review-97n341'
-del n3_firmwires 'claude/feeding-hardening-s7wcre'
-del n3_firmwires 'claude/ffp3-ffp5cs-semantics-k0dfg3'
-del n3_firmwires 'claude/ffp3-water-level-diagnosis-ylmmv4'
-del n3_firmwires 'claude/ffp5cs-c2-ota-resumable'
-del n3_firmwires 'claude/ffp5cs-c3-stack-depth'
-del n3_firmwires 'claude/ffp5cs-c4-actuator-snapshot'
-del n3_firmwires 'claude/ffp5cs-c4-clock-decision'
-del n3_firmwires 'claude/ffp5cs-c4-feeding-finalize-orchestrator'
-del n3_firmwires 'claude/ffp5cs-c4-flood-extract'
-del n3_firmwires 'claude/ffp5cs-c4-flood-orchestrator'
-del n3_firmwires 'claude/ffp5cs-c4-heater-extract'
-del n3_firmwires 'claude/ffp5cs-c4-heater-orchestrator'
-del n3_firmwires 'claude/ffp5cs-c4-iactuators'
-del n3_firmwires 'claude/ffp5cs-c4-imailer'
-del n3_firmwires 'claude/ffp5cs-c4-level-alert'
-del n3_firmwires 'claude/ffp5cs-c4-level-alert-orchestrator'
-del n3_firmwires 'claude/ffp5cs-c4-level-alert-v2'
-del n3_firmwires 'claude/ffp5cs-c4-refill-recovery'
-del n3_firmwires 'claude/ffp5cs-c4-refill-start'
-del n3_firmwires 'claude/ffp5cs-c4-sleep-blocking-decision'
-del n3_firmwires 'claude/ffp5cs-concurrency-atomics'
-del n3_firmwires 'claude/ffp5cs-concurrency-remote-cache-mutex'
-del n3_firmwires 'claude/ffp5cs-deadcode'
-del n3_firmwires 'claude/ffp5cs-diag-extract'
-del n3_firmwires 'claude/ffp5cs-feeding-cycle-dedup'
-del n3_firmwires 'claude/ffp5cs-firmware-analysis-muie1q'
-del n3_firmwires 'claude/ffp5cs-gpio-parsebool'
-del n3_firmwires 'claude/ffp5cs-netpool-atomic'
-del n3_firmwires 'claude/ffp5cs-nobench-pure'
-del n3_firmwires 'claude/ffp5cs-ota-boot-verify-yv17md'
-del n3_firmwires 'claude/ffp5cs-test-coverage'
-del n3_firmwires 'claude/ffp5cs-threshold-subsat-dedup'
-del n3_firmwires 'claude/firmware-compilation-ota-github-3i0w7n'
-del n3_firmwires 'claude/firmware-github-compilation-9qhrvj'
-del n3_firmwires 'claude/firmware-pcb-generation-wo7wwr'
-del n3_firmwires 'claude/fish-feeder-scheduling-fixes-s7wcre'
-del n3_firmwires 'claude/github-best-practices-inspiration-k8jfpr'
-del n3_firmwires 'claude/github-firmware-config-review-5ai51e'
-del n3_firmwires 'claude/github-pr-conflict-ug13r7'
-del n3_firmwires 'claude/guide-soudure-visuels'
-del n3_firmwires 'claude/hmac-key-firmware-server-c6yzc1'
-del n3_firmwires 'claude/iot-contact-diagnostics-kk3hs4'
-del n3_firmwires 'claude/jumpers-relay-manual-switch-y15t28'
-del n3_firmwires 'claude/kicad-3d-component-role-vylbg8'
-del n3_firmwires 'claude/magical-knuth-3rpj6j'
-del n3_firmwires 'claude/mail-arbitrage-phase3'
-del n3_firmwires 'claude/mail-arbitrage-phases-ucqhto'
-del n3_firmwires 'claude/mail-system-importance-types-q0bwob'
-del n3_firmwires 'claude/manual-feeding-reliability-gw295p'
-del n3_firmwires 'claude/n3-universal-rev-0.3'
-del n3_firmwires 'claude/n3-universal-simplification-relecture'
-del n3_firmwires 'claude/n3pp-msp1-audit-k3pjq6'
-del n3_firmwires 'claude/ota-cablage'
-del n3_firmwires 'claude/ota-pipeline-hardening'
-del n3_firmwires 'claude/ota-pipeline-tag-ffp5-rollback'
-del n3_firmwires 'claude/peaceful-hawking-ir11kt'
-del n3_firmwires 'claude/pgl-firmware-audit-q97mni'
-del n3_firmwires 'claude/pgl-pir-display'
-del n3_firmwires 'claude/pgl-pir-sensor-fusion'
-del n3_firmwires 'claude/photo-capture-timestamp-krp2io'
-del n3_firmwires 'claude/pr-merge-conflict-rule-5sdifu'
-del n3_firmwires 'claude/project-audit-k4byx1'
-del n3_firmwires 'claude/report-analysis-recommendations-vwc3a7'
-del n3_firmwires 'claude/rev-0.2.3-devkitc38'
-del n3_firmwires 'claude/serene-hypatia-z0i61o'
-del n3_firmwires 'claude/servo-angle-manual-feeding-uvtn11'
-del n3_firmwires 'claude/shared-refactor-proposal-hpv048'
-del n3_firmwires 'claude/sharp-hawking-586lss'
-del n3_firmwires 'claude/solar-panel-angle-audit-xtbqhe'
-del n3_firmwires 'claude/upload-photo-offline-support-krp2io'
-del n3_firmwires 'claude/uploadphotoserver-audit-d3tkvb'
-del n3_firmwires 'claude/wifi-modules-ffp5cs-comparison-49bj8c'
-del n3_firmwires 'cursor/cam-jpeg-overflow-2.81'
-del n3_firmwires 'cursor/cam-n3pp-capture-recovery-e162'
-del n3_firmwires 'cursor/critical-bug-inspection-a1d0'
-del n3_firmwires 'cursor/critical-bug-investigation-1bfc'
-del n3_firmwires 'cursor/critical-bug-investigation-1e02'
-del n3_firmwires 'cursor/critical-bug-investigation-1f32'
-del n3_firmwires 'cursor/critical-bug-investigation-7f7e'
-del n3_firmwires 'cursor/critical-bug-investigation-a567'
-del n3_firmwires 'cursor/critical-bug-investigation-c844'
-del n3_firmwires 'cursor/critical-bug-investigation-e91f'
-del n3_firmwires 'cursor/critical-bug-investigation-fde8'
-del n3_firmwires 'cursor/critical-correctness-bugs-40a9'
-del n3_firmwires 'cursor/critical-correctness-bugs-80e7'
-del n3_firmwires 'cursor/critical-correctness-bugs-8da7'
-del n3_firmwires 'fix/ffp5cs-flood-sticky-15.36'
+del n3_firmwires 'ccr-51cc7cc2-jl4a1z' f9fec56f4
+del n3_firmwires 'ccr-7393679d-izsvvh' 7d9e7a360
+del n3_firmwires 'ccr-9823cbd8-s9nb58' 94b1de5d5
+del n3_firmwires 'ccr-c62858fd-opjkse' 50618dfb4
+del n3_firmwires 'claude/add-claude-md-skills-srlksz' 472cc3132
+del n3_firmwires 'claude/audit-findings-implementation-bo8dlt' 793dba047
+del n3_firmwires 'claude/audit-firmware-serveur-n3-hkcuau' c6ce421a3
+del n3_firmwires 'claude/audit-main-firmwares-5CTIL' 28f2502a5
+del n3_firmwires 'claude/blissful-brown-p10yvl' 6f1e5551f
+del n3_firmwires 'claude/bug-audit-glnd85' f01316835
+del n3_firmwires 'claude/chantier-reprise-agents-e4mls9' 5f08bfe03
+del n3_firmwires 'claude/chantier-reprise-docs-2mon14' 8d48056e1
+del n3_firmwires 'claude/ci-pin-platformio-6119' 154915e32
+del n3_firmwires 'claude/claude-md-liens' 254055a59
+del n3_firmwires 'claude/code-optimization-architecture-kzyef8' bc2031a01
+del n3_firmwires 'claude/compassionate-thompson-d1mvn6' f7d2e2f0f
+del n3_firmwires 'claude/ecstatic-mendel-85h13w' 860a960ef
+del n3_firmwires 'claude/email-server-concurrency-CQj2n' 594b87f75
+del n3_firmwires 'claude/epic-ritchie-dnciyb' c2b348cc9
+del n3_firmwires 'claude/esp-sleep-toggle-control-der7dg' d05d23af9
+del n3_firmwires 'claude/esp32-pcb-review-97n341' 55c6004d1
+del n3_firmwires 'claude/feeding-hardening-s7wcre' 9409d4d0a
+del n3_firmwires 'claude/ffp3-ffp5cs-semantics-k0dfg3' cfaae2126
+del n3_firmwires 'claude/ffp3-water-level-diagnosis-ylmmv4' 3ee615b5f
+del n3_firmwires 'claude/ffp5cs-c2-ota-resumable' fa5eaef76
+del n3_firmwires 'claude/ffp5cs-c3-stack-depth' 0254d498d
+del n3_firmwires 'claude/ffp5cs-c4-actuator-snapshot' af6c9c566
+del n3_firmwires 'claude/ffp5cs-c4-clock-decision' 30d7cbfd5
+del n3_firmwires 'claude/ffp5cs-c4-feeding-finalize-orchestrator' 52aa45ce1
+del n3_firmwires 'claude/ffp5cs-c4-flood-extract' e5f1a2053
+del n3_firmwires 'claude/ffp5cs-c4-flood-orchestrator' 2127c63aa
+del n3_firmwires 'claude/ffp5cs-c4-heater-extract' 994c00bc7
+del n3_firmwires 'claude/ffp5cs-c4-heater-orchestrator' d5a4d9a7a
+del n3_firmwires 'claude/ffp5cs-c4-iactuators' bb5c18f54
+del n3_firmwires 'claude/ffp5cs-c4-imailer' 6716df4d0
+del n3_firmwires 'claude/ffp5cs-c4-level-alert' 3d82d955f
+del n3_firmwires 'claude/ffp5cs-c4-level-alert-orchestrator' 00293d7b3
+del n3_firmwires 'claude/ffp5cs-c4-level-alert-v2' 68d0db021
+del n3_firmwires 'claude/ffp5cs-c4-refill-recovery' 04c745515
+del n3_firmwires 'claude/ffp5cs-c4-refill-start' aed92489c
+del n3_firmwires 'claude/ffp5cs-c4-sleep-blocking-decision' 6fa9813de
+del n3_firmwires 'claude/ffp5cs-concurrency-atomics' 5c5a46cc0
+del n3_firmwires 'claude/ffp5cs-concurrency-remote-cache-mutex' 4caea79fe
+del n3_firmwires 'claude/ffp5cs-deadcode' 2b5131e42
+del n3_firmwires 'claude/ffp5cs-diag-extract' fd2315c42
+del n3_firmwires 'claude/ffp5cs-feeding-cycle-dedup' 9d6b84790
+del n3_firmwires 'claude/ffp5cs-firmware-analysis-muie1q' da9b130a1
+del n3_firmwires 'claude/ffp5cs-gpio-parsebool' afb65c217
+del n3_firmwires 'claude/ffp5cs-netpool-atomic' 0ad3ee0da
+del n3_firmwires 'claude/ffp5cs-nobench-pure' e567c4a22
+del n3_firmwires 'claude/ffp5cs-ota-boot-verify-yv17md' 416db3515
+del n3_firmwires 'claude/ffp5cs-test-coverage' a2b206a20
+del n3_firmwires 'claude/ffp5cs-threshold-subsat-dedup' fe29b34d3
+del n3_firmwires 'claude/firmware-compilation-ota-github-3i0w7n' b2ec2418b
+del n3_firmwires 'claude/firmware-github-compilation-9qhrvj' 4955e7df1
+del n3_firmwires 'claude/firmware-pcb-generation-wo7wwr' d3e02af15
+del n3_firmwires 'claude/fish-feeder-scheduling-fixes-s7wcre' 9a66103a2
+del n3_firmwires 'claude/github-best-practices-inspiration-k8jfpr' c154e9f72
+del n3_firmwires 'claude/github-firmware-config-review-5ai51e' c38d8085d
+del n3_firmwires 'claude/github-pr-conflict-ug13r7' 7c3ae1135
+del n3_firmwires 'claude/guide-soudure-visuels' ecfc898ff
+del n3_firmwires 'claude/hmac-key-firmware-server-c6yzc1' 4defb5794
+del n3_firmwires 'claude/iot-contact-diagnostics-kk3hs4' 4bf3e3be3
+del n3_firmwires 'claude/jumpers-relay-manual-switch-y15t28' 37c344dc1
+del n3_firmwires 'claude/kicad-3d-component-role-vylbg8' 195ca9ef4
+del n3_firmwires 'claude/magical-knuth-3rpj6j' 8483ed199
+del n3_firmwires 'claude/mail-arbitrage-phase3' df3260599
+del n3_firmwires 'claude/mail-arbitrage-phases-ucqhto' e2f293c3e
+del n3_firmwires 'claude/mail-system-importance-types-q0bwob' bbcd68270
+del n3_firmwires 'claude/manual-feeding-reliability-gw295p' f7e521017
+del n3_firmwires 'claude/n3-universal-rev-0.3' 044080aff
+del n3_firmwires 'claude/n3-universal-simplification-relecture' e4146269c
+del n3_firmwires 'claude/n3pp-msp1-audit-k3pjq6' 7efe6ffeb
+del n3_firmwires 'claude/ota-cablage' 54caafdb1
+del n3_firmwires 'claude/ota-pipeline-hardening' f27bb5e1c
+del n3_firmwires 'claude/ota-pipeline-tag-ffp5-rollback' e50d56d10
+del n3_firmwires 'claude/peaceful-hawking-ir11kt' 5ff4562bf
+del n3_firmwires 'claude/pgl-firmware-audit-q97mni' 1d623cc04
+del n3_firmwires 'claude/pgl-pir-display' da26c0cdc
+del n3_firmwires 'claude/pgl-pir-sensor-fusion' 67fc00e71
+del n3_firmwires 'claude/photo-capture-timestamp-krp2io' 8a2ad1fda
+del n3_firmwires 'claude/pr-merge-conflict-rule-5sdifu' f4052a6f3
+del n3_firmwires 'claude/project-audit-k4byx1' c0fa2cd4b
+del n3_firmwires 'claude/report-analysis-recommendations-vwc3a7' 8a137e93f
+del n3_firmwires 'claude/rev-0.2.3-devkitc38' 04aae6b64
+del n3_firmwires 'claude/serene-hypatia-z0i61o' 31b652a9d
+del n3_firmwires 'claude/servo-angle-manual-feeding-uvtn11' 0fab2e7a9
+del n3_firmwires 'claude/shared-refactor-proposal-hpv048' 64dc4a354
+del n3_firmwires 'claude/sharp-hawking-586lss' 419e5b319
+del n3_firmwires 'claude/solar-panel-angle-audit-xtbqhe' 50dc9ee2f
+del n3_firmwires 'claude/upload-photo-offline-support-krp2io' 88d8c878c
+del n3_firmwires 'claude/uploadphotoserver-audit-d3tkvb' cac07514b
+del n3_firmwires 'claude/wifi-modules-ffp5cs-comparison-49bj8c' ffb75f1cf
+del n3_firmwires 'cursor/cam-jpeg-overflow-2.81' 516c99860
+del n3_firmwires 'cursor/cam-n3pp-capture-recovery-e162' 69bcf3e09
+del n3_firmwires 'cursor/critical-bug-inspection-a1d0' b982ac265
+del n3_firmwires 'cursor/critical-bug-investigation-1bfc' 8ee4d6d1d
+del n3_firmwires 'cursor/critical-bug-investigation-1e02' 7e1e8dd11
+del n3_firmwires 'cursor/critical-bug-investigation-1f32' e7db78eeb
+del n3_firmwires 'cursor/critical-bug-investigation-7f7e' 844ab84c8
+del n3_firmwires 'cursor/critical-bug-investigation-a567' a325e082b
+del n3_firmwires 'cursor/critical-bug-investigation-c844' f0b213e6b
+del n3_firmwires 'cursor/critical-bug-investigation-e91f' a7735d885
+del n3_firmwires 'cursor/critical-bug-investigation-fde8' 578ec3613
+del n3_firmwires 'cursor/critical-correctness-bugs-40a9' ab0e0d297
+del n3_firmwires 'cursor/critical-correctness-bugs-80e7' 91d0b704e
+del n3_firmwires 'cursor/critical-correctness-bugs-8da7' ee2cf9c3d
+del n3_firmwires 'fix/ffp5cs-flood-sticky-15.36' 53ef513c0
 
 # --- n3_serveur (95 branches)
-del n3_serveur 'ccr-58b72012-mmhq4k'
-del n3_serveur 'ccr-7393679d-izsvvh'
-del n3_serveur 'ccr-915ccb4b-aw0rhs'
-del n3_serveur 'ccr-9823cbd8-s9nb58'
-del n3_serveur 'ccr-b3345c4e-ywmarz'
-del n3_serveur 'claude/add-claude-md-skills-srlksz'
-del n3_serveur 'claude/add-page-toggles-1hmXd'
-del n3_serveur 'claude/analyze-highcharts-weather-586yV'
-del n3_serveur 'claude/aquaponics-email-sender-n3j51v'
-del n3_serveur 'claude/aquarium-consumption-calc-uzcfq8'
-del n3_serveur 'claude/aquarium-water-level-threshold-23h2sb'
-del n3_serveur 'claude/audit-bugs-inconsistencies-mnmQI'
-del n3_serveur 'claude/audit-findings-implementation-bo8dlt'
-del n3_serveur 'claude/audit-firmware-serveur-n3-hkcuau'
-del n3_serveur 'claude/audit-server-interface-dOrsw'
-del n3_serveur 'claude/audit-timelapse-bugs-Yhg79'
-del n3_serveur 'claude/awesome-fermat-lijoaf'
-del n3_serveur 'claude/blissful-brown-p10yvl'
-del n3_serveur 'claude/bug-audit-glnd85'
-del n3_serveur 'claude/charming-goldberg-xbzm40'
-del n3_serveur 'claude/ci-composer-platform-php81'
-del n3_serveur 'claude/claude-md-liens'
-del n3_serveur 'claude/code-optimization-architecture-kzyef8'
-del n3_serveur 'claude/composer-audit-web-push'
-del n3_serveur 'claude/csp-stylesheet-violation-4jeydm'
-del n3_serveur 'claude/document-analysis-review-g0zlny'
-del n3_serveur 'claude/esp-sleep-toggle-control-der7dg'
-del n3_serveur 'claude/feeding-schedule-validation-s7wcre'
-del n3_serveur 'claude/ffp3-ffp5cs-semantics-k0dfg3'
-del n3_serveur 'claude/ffp3-water-level-diagnosis-ylmmv4'
-del n3_serveur 'claude/ffp5cs-silent-firmware-om2ln0'
-del n3_serveur 'claude/firmware-pcb-generation-wo7wwr'
-del n3_serveur 'claude/fix-ci-cs-guzzle-srlksz'
-del n3_serveur 'claude/fix-glossaire-cs-style'
-del n3_serveur 'claude/fix-oneshot-gpio-tests-krp2io'
-del n3_serveur 'claude/fix-phpstan-user-manager-srlksz'
-del n3_serveur 'claude/fix-stale-oneshot-gallery-tests'
-del n3_serveur 'claude/fix-version-file-krp2io'
-del n3_serveur 'claude/github-best-practices-inspiration-k8jfpr'
-del n3_serveur 'claude/github-firmware-config-review-5ai51e'
-del n3_serveur 'claude/google-graph-integration-1q681q'
-del n3_serveur 'claude/hmac-key-firmware-server-c6yzc1'
-del n3_serveur 'claude/iot-contact-diagnostics-kk3hs4'
-del n3_serveur 'claude/latest-audit-findings-twemil'
-del n3_serveur 'claude/lucid-cray-ul31qd'
-del n3_serveur 'claude/mail-arbitrage-phases-ucqhto'
-del n3_serveur 'claude/mail-system-importance-types-q0bwob'
-del n3_serveur 'claude/manual-feeding-reliability-gw295p'
-del n3_serveur 'claude/mcp-multi-clients'
-del n3_serveur 'claude/mcp-productivite'
-del n3_serveur 'claude/meteo-control-500-error-px9p05'
-del n3_serveur 'claude/monolog-level-missing-at3vyq'
-del n3_serveur 'claude/mysql-session-timezone-lock'
-del n3_serveur 'claude/n3pp-msp1-audit-k3pjq6'
-del n3_serveur 'claude/notification-settings-network-error-txdk1s'
-del n3_serveur 'claude/offline-delay-email-triggers-ooyh5t'
-del n3_serveur 'claude/phpstan-2-upgrade'
-del n3_serveur 'claude/pr-merge-conflict-rule-5sdifu'
-del n3_serveur 'claude/project-audit-5irdin'
-del n3_serveur 'claude/recurring-offline-notifications-r81r58'
-del n3_serveur 'claude/report-analysis-recommendations-vwc3a7'
-del n3_serveur 'claude/search-claude-md-files-srlksz'
-del n3_serveur 'claude/serene-euler-5fxnu0'
-del n3_serveur 'claude/serene-hypatia-z0i61o'
-del n3_serveur 'claude/server-ci-errors-6jjkkq'
-del n3_serveur 'claude/supervision-page-audit-3bzomd'
-del n3_serveur 'claude/supervision-switches-clj6ra'
-del n3_serveur 'claude/sweet-faraday-ivqska'
-del n3_serveur 'claude/sweet-fermat-I06MW'
-del n3_serveur 'claude/time-display-casablanca-binv5e'
-del n3_serveur 'claude/unify-site-footers-Oalpl'
-del n3_serveur 'claude/upload-photo-offline-support-krp2io'
-del n3_serveur 'claude/wonderful-meitner-etw13r'
-del n3_serveur 'claude/youthful-darwin-a94r7c'
-del n3_serveur 'cursor/critical-bug-inspection-0e5d'
-del n3_serveur 'cursor/critical-bug-inspection-6452'
-del n3_serveur 'cursor/critical-bug-inspection-a1d0'
-del n3_serveur 'cursor/critical-bug-inspection-ef91'
-del n3_serveur 'cursor/critical-bug-investigation-7d96'
-del n3_serveur 'cursor/critical-bug-investigation-bd62'
-del n3_serveur 'cursor/critical-bug-investigation-fe9f'
-del n3_serveur 'cursor/critical-correctness-bugs-40a9'
-del n3_serveur 'cursor/critical-correctness-bugs-8459'
-del n3_serveur 'cursor/critical-correctness-bugs-9f00'
-del n3_serveur 'cursor/critical-correctness-bugs-bce6'
-del n3_serveur 'cursor/critical-correctness-bugs-d98d'
-del n3_serveur 'cursor/critical-correctness-bugs-f44b'
-del n3_serveur 'cursor/dev-sqlite-fallback-ffbb'
-del n3_serveur 'cursor/fix-mcp-restore-pump-6531'
-del n3_serveur 'cursor/gallery-normalize-no-resurrect'
-del n3_serveur 'feat/auto-migrate-6.61.0'
-del n3_serveur 'feat/mcp-connecteur-claude'
-del n3_serveur 'feat/mcp-exploitation'
-del n3_serveur 'fix/erreurs-prod-2026-11-14'
-del n3_serveur 'fix/mcp-restore-pump-rebase'
+del n3_serveur 'ccr-58b72012-mmhq4k' 4fa09c884
+del n3_serveur 'ccr-7393679d-izsvvh' b2d089620
+del n3_serveur 'ccr-915ccb4b-aw0rhs' 43aedb4d9
+del n3_serveur 'ccr-9823cbd8-s9nb58' 6762ca9a0
+del n3_serveur 'ccr-b3345c4e-ywmarz' 9f04cbcfc
+del n3_serveur 'claude/add-claude-md-skills-srlksz' 8b205a19d
+del n3_serveur 'claude/add-page-toggles-1hmXd' ea9bf8c06
+del n3_serveur 'claude/analyze-highcharts-weather-586yV' 87f6bb9c7
+del n3_serveur 'claude/aquaponics-email-sender-n3j51v' 32c891849
+del n3_serveur 'claude/aquarium-consumption-calc-uzcfq8' f42c84975
+del n3_serveur 'claude/aquarium-water-level-threshold-23h2sb' 4b97e2bfe
+del n3_serveur 'claude/audit-bugs-inconsistencies-mnmQI' 3edbc9388
+del n3_serveur 'claude/audit-findings-implementation-bo8dlt' 39abe04cc
+del n3_serveur 'claude/audit-firmware-serveur-n3-hkcuau' 279a6adf4
+del n3_serveur 'claude/audit-server-interface-dOrsw' 709775226
+del n3_serveur 'claude/audit-timelapse-bugs-Yhg79' e9b104bf3
+del n3_serveur 'claude/awesome-fermat-lijoaf' dd3912059
+del n3_serveur 'claude/blissful-brown-p10yvl' 8c39ff4a0
+del n3_serveur 'claude/bug-audit-glnd85' c24b18449
+del n3_serveur 'claude/charming-goldberg-xbzm40' b694d48c6
+del n3_serveur 'claude/ci-composer-platform-php81' be93607b2
+del n3_serveur 'claude/claude-md-liens' e737329cf
+del n3_serveur 'claude/code-optimization-architecture-kzyef8' 85b606eb3
+del n3_serveur 'claude/composer-audit-web-push' eef1bdf9c
+del n3_serveur 'claude/csp-stylesheet-violation-4jeydm' 3585a5a57
+del n3_serveur 'claude/document-analysis-review-g0zlny' 6f0c802b3
+del n3_serveur 'claude/esp-sleep-toggle-control-der7dg' 77b931e83
+del n3_serveur 'claude/feeding-schedule-validation-s7wcre' f89898f06
+del n3_serveur 'claude/ffp3-ffp5cs-semantics-k0dfg3' a99f7558d
+del n3_serveur 'claude/ffp3-water-level-diagnosis-ylmmv4' caf8deb1f
+del n3_serveur 'claude/ffp5cs-silent-firmware-om2ln0' 1723668fb
+del n3_serveur 'claude/firmware-pcb-generation-wo7wwr' a5a948faa
+del n3_serveur 'claude/fix-ci-cs-guzzle-srlksz' aaca980c7
+del n3_serveur 'claude/fix-glossaire-cs-style' e7641fa94
+del n3_serveur 'claude/fix-oneshot-gpio-tests-krp2io' a009a173f
+del n3_serveur 'claude/fix-phpstan-user-manager-srlksz' 7356d2a39
+del n3_serveur 'claude/fix-stale-oneshot-gallery-tests' bfe5068a2
+del n3_serveur 'claude/fix-version-file-krp2io' cbfe06a9e
+del n3_serveur 'claude/github-best-practices-inspiration-k8jfpr' 710d8526e
+del n3_serveur 'claude/github-firmware-config-review-5ai51e' a6ccc4f01
+del n3_serveur 'claude/google-graph-integration-1q681q' 7aa9ca0f1
+del n3_serveur 'claude/hmac-key-firmware-server-c6yzc1' 984cbe8c9
+del n3_serveur 'claude/iot-contact-diagnostics-kk3hs4' bfa24c760
+del n3_serveur 'claude/latest-audit-findings-twemil' bbecc8f54
+del n3_serveur 'claude/lucid-cray-ul31qd' c1892687e
+del n3_serveur 'claude/mail-arbitrage-phases-ucqhto' d8c99ba22
+del n3_serveur 'claude/mail-system-importance-types-q0bwob' 75131a610
+del n3_serveur 'claude/manual-feeding-reliability-gw295p' 628367350
+del n3_serveur 'claude/mcp-multi-clients' 411057e8a
+del n3_serveur 'claude/mcp-productivite' 4388f1a64
+del n3_serveur 'claude/meteo-control-500-error-px9p05' b3742635a
+del n3_serveur 'claude/monolog-level-missing-at3vyq' 2e94f4344
+del n3_serveur 'claude/mysql-session-timezone-lock' 6635d4bf3
+del n3_serveur 'claude/n3pp-msp1-audit-k3pjq6' f3d708b75
+del n3_serveur 'claude/notification-settings-network-error-txdk1s' 3472f3fd7
+del n3_serveur 'claude/offline-delay-email-triggers-ooyh5t' daab7dd7b
+del n3_serveur 'claude/phpstan-2-upgrade' 590ec6173
+del n3_serveur 'claude/pr-merge-conflict-rule-5sdifu' fd4f55a83
+del n3_serveur 'claude/project-audit-5irdin' 2084cf58b
+del n3_serveur 'claude/recurring-offline-notifications-r81r58' e8d556628
+del n3_serveur 'claude/report-analysis-recommendations-vwc3a7' b16d1939f
+del n3_serveur 'claude/search-claude-md-files-srlksz' 178474bb3
+del n3_serveur 'claude/serene-euler-5fxnu0' 10bad2c3e
+del n3_serveur 'claude/serene-hypatia-z0i61o' 09903e708
+del n3_serveur 'claude/server-ci-errors-6jjkkq' e6d8df4d8
+del n3_serveur 'claude/supervision-page-audit-3bzomd' d663a229f
+del n3_serveur 'claude/supervision-switches-clj6ra' 484251b4b
+del n3_serveur 'claude/sweet-faraday-ivqska' 3196bcee6
+del n3_serveur 'claude/sweet-fermat-I06MW' e1adece4b
+del n3_serveur 'claude/time-display-casablanca-binv5e' dceae4eca
+del n3_serveur 'claude/unify-site-footers-Oalpl' 1f0ce1252
+del n3_serveur 'claude/upload-photo-offline-support-krp2io' 896b3ae97
+del n3_serveur 'claude/wonderful-meitner-etw13r' 354ee8605
+del n3_serveur 'claude/youthful-darwin-a94r7c' 4a6714683
+del n3_serveur 'cursor/critical-bug-inspection-0e5d' 7f6e71bb8
+del n3_serveur 'cursor/critical-bug-inspection-6452' 3d18a3008
+del n3_serveur 'cursor/critical-bug-inspection-a1d0' fc24b46a7
+del n3_serveur 'cursor/critical-bug-inspection-ef91' 7f6e71bb8
+del n3_serveur 'cursor/critical-bug-investigation-7d96' b9a11c323
+del n3_serveur 'cursor/critical-bug-investigation-bd62' a93d9be91
+del n3_serveur 'cursor/critical-bug-investigation-fe9f' 0d0da13c6
+del n3_serveur 'cursor/critical-correctness-bugs-40a9' a79ceb3fe
+del n3_serveur 'cursor/critical-correctness-bugs-8459' c31d92e56
+del n3_serveur 'cursor/critical-correctness-bugs-9f00' dabd8fe34
+del n3_serveur 'cursor/critical-correctness-bugs-bce6' 4f1281dc3
+del n3_serveur 'cursor/critical-correctness-bugs-d98d' cafeb34d4
+del n3_serveur 'cursor/critical-correctness-bugs-f44b' 1d7ecf5f5
+del n3_serveur 'cursor/dev-sqlite-fallback-ffbb' 6b7048fdf
+del n3_serveur 'cursor/fix-mcp-restore-pump-6531' d712a2628
+del n3_serveur 'cursor/gallery-normalize-no-resurrect' bc665b658
+del n3_serveur 'feat/auto-migrate-6.61.0' 918b971c8
+del n3_serveur 'feat/mcp-connecteur-claude' 7fb2ce504
+del n3_serveur 'feat/mcp-exploitation' 08c1f96dd
+del n3_serveur 'fix/erreurs-prod-2026-11-14' 24a69ef41
+del n3_serveur 'fix/mcp-restore-pump-rebase' 8b7f6f9ae
 
 # --- projets_code (1 branches)
-del projets_code 'claude/bug-analysis-monitoring-toe36c'
+del projets_code 'claude/bug-analysis-monitoring-toe36c' 48c08c61f
 
 # --- pronoteio-sidecar (33 branches)
-del pronoteio-sidecar 'ccr-00825ea3-itxvvn'
-del pronoteio-sidecar 'ccr-0f21766b-xxxuqe'
-del pronoteio-sidecar 'ccr-21774eaa-28ocu2'
-del pronoteio-sidecar 'ccr-2502b6f4-qs0pvq'
-del pronoteio-sidecar 'ccr-340a8e1c-gt6j2s'
-del pronoteio-sidecar 'ccr-496e51bc-ynlf23'
-del pronoteio-sidecar 'ccr-59fc91fe-3d4m0s'
-del pronoteio-sidecar 'ccr-6a760434-d2i6oh'
-del pronoteio-sidecar 'ccr-9b63c5d4-4jzsqz'
-del pronoteio-sidecar 'ccr-e61ef1fc-vasg0k'
-del pronoteio-sidecar 'ccr-fb9b2a47-lbdqrm'
-del pronoteio-sidecar 'claude/appreciations-bulletin-0-4-0-5v211d'
-del pronoteio-sidecar 'claude/claude-md-liens'
-del pronoteio-sidecar 'claude/cool-thompson-pv2xoj'
-del pronoteio-sidecar 'claude/env-file-passenger'
-del pronoteio-sidecar 'claude/gallant-turing-lu9vxj'
-del pronoteio-sidecar 'claude/news-received-state'
-del pronoteio-sidecar 'claude/pronote-communication'
-del pronoteio-sidecar 'claude/pronote-communication-2'
-del pronoteio-sidecar 'claude/pronote-ecriture'
-del pronoteio-sidecar 'claude/pronote-ecriture-2'
-del pronoteio-sidecar 'claude/pronote-grades-format-period-0pamx6'
-del pronoteio-sidecar 'claude/pronote-lecture-1'
-del pronoteio-sidecar 'claude/pronote-lecture-2'
-del pronoteio-sidecar 'claude/vibrant-tesla-0s7g31'
-del pronoteio-sidecar 'fix/cpanel-update-rejected-loop'
-del pronoteio-sidecar 'fix/cpanel-update-rejected-loop-main'
-del pronoteio-sidecar 'fix/cpanel-update-set-u'
-del pronoteio-sidecar 'robustesse-2026-11'
-del pronoteio-sidecar 'suivi/L01-sidecar'
-del pronoteio-sidecar 'suivi/integration'
-del pronoteio-sidecar 'suivi03/N9s-sidecar'
-del pronoteio-sidecar 'suivi03/NS-sidecar'
+del pronoteio-sidecar 'ccr-00825ea3-itxvvn' 00f62f9ec
+del pronoteio-sidecar 'ccr-0f21766b-xxxuqe' a1d6ebd4c
+del pronoteio-sidecar 'ccr-21774eaa-28ocu2' 8e4ea5afd
+del pronoteio-sidecar 'ccr-2502b6f4-qs0pvq' 645e27410
+del pronoteio-sidecar 'ccr-340a8e1c-gt6j2s' e8f29490b
+del pronoteio-sidecar 'ccr-496e51bc-ynlf23' f5281082b
+del pronoteio-sidecar 'ccr-59fc91fe-3d4m0s' b566d7615
+del pronoteio-sidecar 'ccr-6a760434-d2i6oh' 9c0e4713c
+del pronoteio-sidecar 'ccr-9b63c5d4-4jzsqz' 3eb64b12d
+del pronoteio-sidecar 'ccr-e61ef1fc-vasg0k' 6fd972938
+del pronoteio-sidecar 'ccr-fb9b2a47-lbdqrm' 0eec1870a
+del pronoteio-sidecar 'claude/appreciations-bulletin-0-4-0-5v211d' c1ab6fee0
+del pronoteio-sidecar 'claude/claude-md-liens' 9b52ecf76
+del pronoteio-sidecar 'claude/cool-thompson-pv2xoj' 27b21bc65
+del pronoteio-sidecar 'claude/env-file-passenger' e2baeafe5
+del pronoteio-sidecar 'claude/gallant-turing-lu9vxj' c73124f53
+del pronoteio-sidecar 'claude/news-received-state' d4ef1e2fa
+del pronoteio-sidecar 'claude/pronote-communication' aa9e137f2
+del pronoteio-sidecar 'claude/pronote-communication-2' 3b1b7b13b
+del pronoteio-sidecar 'claude/pronote-ecriture' ed2700b12
+del pronoteio-sidecar 'claude/pronote-ecriture-2' 9f535a4bc
+del pronoteio-sidecar 'claude/pronote-grades-format-period-0pamx6' 5f7de9fb8
+del pronoteio-sidecar 'claude/pronote-lecture-1' d0a590139
+del pronoteio-sidecar 'claude/pronote-lecture-2' d45e4124b
+del pronoteio-sidecar 'claude/vibrant-tesla-0s7g31' 78dbca8a6
+del pronoteio-sidecar 'fix/cpanel-update-rejected-loop' 0b25c0f09
+del pronoteio-sidecar 'fix/cpanel-update-rejected-loop-main' 53ed81aab
+del pronoteio-sidecar 'fix/cpanel-update-set-u' 22cf726e5
+del pronoteio-sidecar 'robustesse-2026-11' 418c47bac
+del pronoteio-sidecar 'suivi/L01-sidecar' 494cf3dca
+del pronoteio-sidecar 'suivi/integration' cf91205ec
+del pronoteio-sidecar 'suivi03/N9s-sidecar' dbe9b15a4
+del pronoteio-sidecar 'suivi03/NS-sidecar' e8ce14160
 
 # --- question_diagnostic (3 branches)
-del question_diagnostic 'ccr-2390b714-0bifey'
-del question_diagnostic 'claude/claude-md-liens'
-del question_diagnostic 'fix/unused-questions-pagination'
+del question_diagnostic 'ccr-2390b714-0bifey' 5d2d5f452
+del question_diagnostic 'claude/claude-md-liens' 2e81da950
+del question_diagnostic 'fix/unused-questions-pagination' b30147872
+
+# --- Dépôts à archiver (lecture seule, réversible dans Settings → General → Unarchive).
+# ffp5cs : firmware déplacé dans n3_firmwires/ffp5cs. ffp3 : remplacé par n3_serveur
+#   (attention : son .env versionné reste lisible publiquement une fois archivé).
+# test, desktop-tutorial : dépôts vides (proposés à la suppression ; archivés ici, la suppression reste à faire à la main si tu le souhaites).
+archive ffp5cs
+archive ffp3
+archive test
+archive desktop-tutorial
+
+echo; echo "Bilan : $ok traitée(s), $skip gardée(s) car modifiée(s), $fail échec(s)."
+[ $GO = 1 ] || echo "Simulation seulement. Relance avec --go pour appliquer."
